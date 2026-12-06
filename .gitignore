@@ -1,0 +1,31 @@
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Zip files
+*.zip
+
+# Project files
+node_modules/
+**/node_modules/
+
+# IDE files
+.idea
+.vscode/*
+project.xml
+project.properties
+.project
+.settings*
+*.sublime-project
+*.sublime-workspace
+.sublimelinterrc
+
+#.git
+landing-page/
+graphify-out/
+
+# Internal notes and developer-only code (not part of the public repo)
+FREE-SPLIT.md
+COMPETITOR-REPORT.html
+dev/
+tests/

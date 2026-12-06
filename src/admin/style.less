@@ -1,0 +1,428 @@
+// DevDiggers Subscriptions admin. Framework components first; these are the few pieces it does not have.
+@import './product.less';
+
+@primary: #0256ff;
+@danger: #d63638;
+@muted: #646970;
+@border: #dcdcde;
+
+mark.ddwcsub-status {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.5;
+	white-space: nowrap;
+	vertical-align: middle;
+	color: var(--ddwcsub-status-color, #4b5563);
+	background: color-mix(in srgb, var(--ddwcsub-status-color, #4b5563) 12%, #fff);
+}
+
+// Same tokens as the other DevDiggers plugins (MultiPOS, LoyaltyX: active #15803d on #f0fdf4); light tint, colored text.
+mark.ddwcsub-status.ddwcsub-status-pending { background: #fffbeb; color: #b45309; }
+mark.ddwcsub-status.ddwcsub-status-active { background: #f0fdf4; color: #15803d; }
+mark.ddwcsub-status.ddwcsub-status-past_due { background: #fef2f2; color: #b91c1c; }
+mark.ddwcsub-status.ddwcsub-status-on_hold { background: #fff7ed; color: #c2410c; }
+mark.ddwcsub-status.ddwcsub-status-paused { background: #eff4ff; color: #0256ff; }
+mark.ddwcsub-status.ddwcsub-status-pending_cancel { background: #f5f3ff; color: #6d28d9; }
+mark.ddwcsub-status.ddwcsub-status-cancelled { background: #f3f4f6; color: #4b5563; }
+mark.ddwcsub-status.ddwcsub-status-expired { background: #f3f4f6; color: #4b5563; }
+
+
+.ddwcsub-list-meta { display: block; color: @muted; font-size: 12px; }
+.ddwcsub-pill { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #e8f0ff; color: #0249d6; font-size: 11px; font-weight: 500; line-height: 1.6; vertical-align: middle; margin-left: 4px; }
+.ddwcsub-pill-muted { background: #f0f0f1; color: #3c434a; }
+.ddwcsub-pill-success { background: #f0fdf4; color: #15803d; }
+
+// Lists.
+// WP_List_Table prints " |" between views; the framework shows views as pills, so lay them out in one row (as Returns does).
+.ddwcsub-list-form .subsubsub { display: flex; flex-wrap: wrap; gap: 2px; max-width: 100%; }
+.ddwcsub-list-form .subsubsub li { display: block; font-size: 0; line-height: 0; white-space: nowrap; a { font-size: 13px; } }
+.ddwcsub-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; label { font-size: 12px; color: @muted; } }
+.wp-list-table.ddwcsub-subscriptions .column-status, .wp-list-table.ddwcsub-subscriptions .column-start { width: 130px; }
+
+// Subscription screen.
+.ddwcsub-subscription-screen .ddfw-edit-screen-bar h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ddwcsub-inline { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0; }
+.ddwcsub-admin-form.ddwcsub-inline .button { height: 40px; min-height: 40px; line-height: 38px; }
+.ddwcsub-block { display: block; margin: 0 0 8px; .button { width: 100%; justify-content: center; text-align: center; } }
+.ddwcsub-items-table { .ddwcsub-col-qty { width: 150px; } .ddwcsub-col-actions { width: 48px; text-align: right; } td .ddwcsub-list-meta { margin-top: 2px; } }
+.ddwcsub-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: none; cursor: pointer; color: @muted; vertical-align: middle; &:hover, &:focus-visible { background: #f6f7f7; outline: none; } }
+// Every delete button: the same red icon, tinted on hover.
+.ddwcsub-remove, .ddwcsub-repeater-remove, .ddwcsub-plan-remove { color: var(--ddfw-error-color, @danger) !important; &:hover, &:focus-visible { background: rgba( 214, 54, 56, 0.08 ); } }
+.ddwcsub-button-danger { color: @danger !important; border-color: @danger !important; }
+.ddwcsub-link-danger { color: @danger !important; }
+.ddwcsub-attention { border-left: 4px solid @danger; }
+.ddwcsub-attention-row { padding: 8px 0; border-bottom: 1px solid #f0f0f1; &:last-child { border-bottom: 0; } p { margin: 0 0 6px; } }
+.ddwcsub-attention-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.ddwcsub-schedule th { width: 200px; padding: 8px 10px 8px 0; }
+.ddwcsub-schedule td { padding: 8px 0; }
+.ddwcsub-note-form { display: flex; gap: 8px; margin-bottom: 12px; input { flex: 1; } .button { height: 40px; min-height: 40px; line-height: 38px; } }
+.ddwcsub-log {
+	list-style: none; margin: 0; padding: 0; max-height: 520px; overflow: auto;
+	li { display: grid; grid-template-columns: 90px 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid #f0f0f1; }
+	// start, not stretch: a two-line message must not stretch the badge into a tall block.
+	.ddwcsub-pill { margin: 2px 0 0; justify-self: start; align-self: start; }
+	.ddwcsub-list-meta { grid-column: 2; }
+}
+
+// Configuration.
+.ddwcsub-repeater, .ddwcsub-emails-table {
+	.ddwcsub-col-drag { width: 32px; }
+	.ddwcsub-col-center { width: 80px; text-align: center; }
+	.ddwcsub-col-actions { width: 70px; text-align: right; }
+}
+// Row controls (grip, switch, delete) sit on the middle line of the 40px fields, not the top of the cell.
+.devdiggers-wrap .ddwcsub-repeater-row > td, .devdiggers-wrap .ddwcsub-items-table td.ddwcsub-col-actions { vertical-align: middle; }
+.ddwcsub-drag-handle { cursor: grab; color: #8c8f94; display: inline-flex; padding: 4px; border-radius: 4px; &:focus { outline: 2px solid @primary; } }
+.ddwcsub-sortable-placeholder td { background: #f6f7ff; border: 1px dashed @primary; }
+.ddwcsub-switch input { width: 34px; height: 20px; }
+.ddwcsub-check { display: block; margin: 0 0 6px; }
+
+// Shortcodes tab cards: one card with the framework header, each row split by a divider.
+.ddwcsub-integration { padding: 20px 0; }
+.ddwcsub-integration + .ddwcsub-integration { border-top: 1px solid #f3f4f6; }
+.ddwcsub-integration:last-child { padding-bottom: 0; }
+.ddwcsub-integration-hero { display: flex; align-items: flex-start; gap: 14px; }
+.ddwcsub-integration-title { flex: 1; min-width: 0; h2 { margin: 0 0 4px; font-size: 15px; } p { margin: 0; color: #6b7280; } }
+.ddwcsub-integration-actions { flex: none; display: flex; align-items: center; gap: 12px; }
+.ddwcsub-integration-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0 0 54px; }
+.ddwcsub-integration-card { background: #f9fafb; border-radius: 8px; padding: 14px 16px; h3 { margin: 0 0 4px; font-size: 13px; color: #111827; } p { margin: 0; color: #6b7280; font-size: 13px; } }
+@media (max-width: 782px) {
+	.ddwcsub-integration-hero { flex-wrap: wrap; }
+	.ddwcsub-integration-actions { width: 100%; padding-left: 54px; }
+	.ddwcsub-integration-cards { margin-left: 0; }
+}
+
+// Add subscription.
+
+// Select2 hides the original <select> with width:1px; the framework's select min-width undid that and the
+// hidden box pushed the subscription screen 220px wider than the window.
+select.select2-hidden-accessible { min-width: 0 !important; max-width: 1px !important; }
+// Placeholder gray (#999) failed WCAG AA contrast (Select2's own rule is this specific).
+.select2-container--default .select2-selection--single .select2-selection__placeholder,
+.select2-container--default .select2-selection--multiple .select2-search__field::placeholder,
+.select2-container .select2-selection__placeholder { color: @muted; }
+// Settings column: never wider than the space next to the tab list; wide tables scroll inside it.
+.ddfw-configuration-wrapper { min-width: 0; }
+// position:relative keeps absolutely positioned screen-reader labels inside the scroll box too.
+.ddfw-configuration-wrapper .ddfw-table-wrapper { overflow-x: auto; position: relative; }
+
+// Phones and narrow windows (WordPress admin's own breakpoint): one column, nothing wider than the screen.
+@media screen and (max-width: 782px) {
+	.devdiggers-wrap {
+		// The framework turns the tab list into an off-canvas drawer here; only the content column needs help.
+		.ddfw-template-wrapper, .ddfw-fields-section, .ddfw-edit-screen-main { min-width: 0; max-width: 100%; box-sizing: border-box; }
+		.ddfw-edit-screen { grid-template-columns: minmax(0, 1fr); }
+		.ddfw-table-wrapper, .ddwcsub-schedule { display: block; max-width: 100%; overflow-x: auto; position: relative; }
+		.subsubsub { flex-wrap: wrap; }
+		.search-box input[type="search"] { max-width: 100%; }
+	}
+}
+@media screen and (max-width: 782px) {
+	// The plan card on the product edit screen scrolls inside its own box.
+	.ddwcsub-plan-editor { max-width: 100%; overflow-x: auto; position: relative; }
+}
+
+// WooCommerce's select2.css gives single selects `margin: 0 0 -4px`, so the container is 3px shorter than the box
+// and a select sits lower than the input next to it. Zero it on our screens.
+.devdiggers-wrap .select2-container .select2-selection--single { margin: 0; }
+// The framework also sets `min-height: 2.85em !important` on the container (42.75px at 15px), taller than the
+// 40px box inside it. Let the box set the height.
+.devdiggers-wrap .select2-container { vertical-align: middle; min-height: 0 !important; }
+
+// Input with a unit or currency attached ("30 [days]", "[$] 20.00").
+.devdiggers-wrap .ddwcsub-affix {
+	// 40px overall like the framework's form fields: the border is part of the height.
+	display: inline-flex; align-items: stretch; box-sizing: border-box; height: 40px; max-width: 100%; vertical-align: middle;
+	border: 1px solid #d1d5db; border-radius: 6px; background: #fff; overflow: hidden;
+	input, input[type="number"], input[type="text"] { width: 110px !important; height: 38px !important; min-height: 0 !important; min-width: 0; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; margin: 0; background: transparent; }
+	> span { display: flex; align-items: center; padding: 0 12px; background: #f9fafb; color: #6b7280; font-size: 12.5px; white-space: nowrap; border-left: 1px solid #e5e7eb; }
+	&.ddwcsub-affix-before > span { border-left: 0; border-right: 1px solid #e5e7eb; order: -1; }
+}
+.devdiggers-wrap .ddwcsub-block { display: block; margin-top: 6px; }
+
+// Checkbox and toggle lists: aligned two-column grid.
+
+// Multi-selects (products, categories) never collapse to their placeholder width.
+.devdiggers-wrap .form-table td > .select2-container,
+.devdiggers-wrap .form-table td > select[multiple] + .select2-container { min-width: 320px; max-width: 100%; }
+.devdiggers-wrap .select2-container--default .select2-selection--multiple { min-height: 40px; }
+// The framework sizes single Select2 in em, so it grows in 15px sidebars; pin it to the 40px field height.
+.devdiggers-wrap .ddfw-edit-screen .select2-selection--single .select2-selection__rendered,
+.devdiggers-wrap .ddfw-fields-section .select2-selection--single .select2-selection__rendered { font-size: 14px; line-height: 38px !important; }
+.devdiggers-wrap .select2-container--default .select2-selection--multiple .select2-search__field { min-width: 200px; }
+
+// Subscriptions list: one-line titles, compact rows, consistent payment column.
+// Scoped under .devdiggers-wrap: the framework's `.devdiggers-wrap table.wp-list-table { table-layout: auto }` won
+// before, so a long PayPal email or customer name pushed the table past its card.
+.devdiggers-wrap table.wp-list-table.ddwcsub-subscriptions {
+	// Fixed layout: long dates or prices wrap inside their column instead of pushing the table past the screen.
+	table-layout: fixed;
+	width: 100%;
+	th.column-subscription { width: 30%; }
+	th.column-status { width: 120px; }
+	th.column-price { width: 11%; }
+	th.column-next { width: 15%; }
+	th.column-start { width: 12%; }
+	th.column-payment { width: 17%; }
+	td.column-start, td.column-next, td.column-price .amount { white-space: nowrap; }
+	td.column-price .amount { font-weight: 600; color: #111827; }
+	// Method names and PayPal emails wrap onto a second line instead of being cut off.
+	td.column-payment .ddwcsub-pay { display: block; overflow-wrap: anywhere; }
+	td, th.check-column { padding-top: 12px; padding-bottom: 12px; }
+	.row-title { font-size: 14px; }
+	.ddwcsub-list-meta { display: block; margin-top: 2px; color: @muted; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	td.column-subscription { max-width: 0; }
+	.row-actions { padding-top: 4px; font-size: 12px; line-height: 1.4; }
+	.ddwcsub-pay { font-size: 13px; }
+	.ddwcsub-pill { margin-top: 4px; }
+}
+.ddwcsub-date-range { display: inline-flex; align-items: center; gap: 6px; margin-right: 6px; vertical-align: middle;
+	.ddwcsub-date-range-label { color: @muted; font-size: 13px; white-space: nowrap; }
+	.ddwcsub-date-range-sep { color: @muted; }
+}
+
+// Subscription screen: totals under the items, aligned quantity form, attention card.
+.ddwcsub-totals {
+	margin: 0; border-top: 1px solid #e5e7eb; padding: 12px 0 0; display: grid; gap: 6px;
+	div { display: flex; justify-content: space-between; gap: 16px; }
+	dt { color: @muted; }
+	dd { margin: 0; font-weight: 600; text-align: right; span { color: @muted; font-weight: 400; font-size: 12px; } }
+	.is-next dt, .is-next dd { color: @primary; }
+}
+.ddwcsub-items-table .ddwcsub-inline { display: inline-flex; align-items: center; gap: 6px; }
+.ddwcsub-items-table .ddwcsub-inline input[type="number"] { width: 72px !important; height: 34px !important; min-height: 34px !important; padding: 0 8px !important; }
+.ddwcsub-items-table .ddwcsub-inline .button-small { height: 34px !important; min-height: 34px !important; line-height: 32px !important; padding: 0 12px !important; }
+.ddfw-fields-section.ddwcsub-attention { border: 1px solid #fecdca; background: #fffbfa;
+	.ddfw-fields-section-header h3 { color: @danger; }
+}
+.ddwcsub-subscription-screen .ddfw-edit-screen-side a:not(.button) { text-decoration: none; }
+.ddwcsub-subscription-screen .ddfw-edit-screen-side a:not(.button):hover { text-decoration: underline; }
+
+// Reasons repeater: fits its card, the remove button always visible.
+.devdiggers-wrap .ddwcsub-repeater table.ddfw-table {
+	table-layout: fixed; width: 100%;
+	th.ddwcsub-col-drag, td.ddwcsub-col-drag, th.ddwcsub-col-actions, td.ddwcsub-col-actions, th.ddwcsub-col-center, td.ddwcsub-col-center { padding-left: 8px !important; padding-right: 8px !important; }
+	th.ddwcsub-col-drag { width: 32px !important; }
+	th:nth-child(2) { width: auto !important; }
+	th:nth-child(3) { width: 30% !important; }
+	th.ddwcsub-col-center { width: 72px !important; text-align: center; }
+	th.ddwcsub-col-actions { width: 48px !important; }
+	input.regular-text, select, .select2-container { width: 100% !important; max-width: none; min-width: 0; }
+}
+
+// Emails tab: Preview, Send test and Manage side by side.
+.ddwcsub-emails-table th.ddwcsub-col-actions { width: 270px; }
+.ddwcsub-emails-table td { vertical-align: top; }
+.ddwcsub-emails-table td.ddwcsub-col-actions { text-align: right; }
+// Preview / Send test / Manage as one compact 30px button group.
+.devdiggers-wrap .ddwcsub-email-actions {
+	background: #fff; border: 1px solid #d1d5db; border-radius: 6px; display: inline-flex; overflow: hidden; vertical-align: top;
+	a.button {
+		align-items: center; background: #fff; border: 0 !important; border-radius: 0 !important; box-shadow: none; color: #374151; display: inline-flex; font-size: 12px;
+		gap: 5px; height: 30px; line-height: 30px !important; min-height: 30px; padding: 0 10px !important; white-space: nowrap;
+		svg { color: #6b7280; flex: none; }
+		&:hover, &:focus { background: #f9fafb; color: @primary; svg { color: @primary; } }
+		&:focus-visible { box-shadow: inset 0 0 0 2px @primary; outline: none; }
+	}
+	a.button + a.button { border-left: 1px solid #e5e7eb !important; }
+}
+
+// Subscription screen, Payment card: the method as a plain row (the card is the box), mode badge on the right.
+.ddwcsub-pay-method {
+	align-items: flex-start;
+	display: flex;
+	gap: 10px;
+	margin: 0 0 16px;
+
+	.ddwcsub-pay-icon { color: #374151; display: inline-flex; flex: none; padding-top: 1px; }
+
+	.ddwcsub-pay-text {
+		display: grid;
+		flex: 1;
+		gap: 2px;
+		min-width: 0;
+
+		strong { color: #111827; font-size: 14px; overflow-wrap: anywhere; }
+		.ddwcsub-pay-detail { color: #374151; font-size: 13px; }
+		.ddwcsub-list-meta { margin-top: 4px; }
+	}
+
+	.ddwcsub-pay-mode {
+		border-radius: 6px;
+		flex: 0 0 auto;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 1;
+		padding: 5px 8px;
+
+		&.is-auto { background: #f0fdf4; color: #15803d; }
+		&.is-manual { background: #fef6e7; color: #93370d; }
+	}
+}
+
+.ddwcsub-gateway-note {
+	background: #eff6ff;
+	border: 1px solid #dbeafe;
+	border-radius: 8px;
+	color: #1e3a8a;
+	font-size: 12.5px;
+	line-height: 1.5;
+	margin: 0 0 12px;
+	padding: 8px 10px;
+}
+
+.ddwcsub-pay-switch {
+	display: grid;
+	gap: 6px;
+	margin: 0 0 8px;
+
+	label { font-weight: 600; }
+}
+
+.ddwcsub-pay-switch-row {
+	display: flex;
+	gap: 6px;
+
+	select, .select2-container { flex: 1; min-width: 0 !important; width: auto !important; }
+	.button { flex: 0 0 auto; }
+}
+
+// Number + period pair (Add subscription): the period select stays as wide as its longest word.
+
+
+// Tables that sit inside a card: no second box around them (the card is the box). Stand-alone list
+// screens keep the framework's table wrapper.
+.ddwcsub-table-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+.devdiggers-wrap table.ddwcsub-plain-table {
+	border: 0;
+	border-collapse: collapse;
+	box-shadow: none;
+	font-size: 13px;
+	width: 100%;
+	th, td { border: 0; padding: 12px 10px; text-align: left; vertical-align: middle; }
+	thead th { border-bottom: 1px solid #e5e7eb; color: #6b7280; font-size: 12px; font-weight: 500; padding-top: 4px; padding-bottom: 10px; }
+	tbody tr + tr td, tbody tr + tr th { border-top: 1px solid #f3f4f6; }
+	th:first-child, td:first-child { padding-left: 0; }
+	th:last-child, td:last-child { padding-right: 0; }
+	td { color: #111827; }
+}
+.ddwcsub-items-table {
+	.ddwcsub-col-qty { width: 150px; }
+	.ddwcsub-col-actions { width: 40px; text-align: right; }
+	.ddwcsub-item-cell { display: flex; align-items: center; gap: 12px; }
+	.ddwcsub-item-thumb {
+		align-items: center; background: #f3f4f6; border-radius: 8px; color: #9ca3af; display: inline-flex; flex: none;
+		height: 40px; justify-content: center; overflow: hidden; width: 40px;
+		img { display: block; height: 40px; object-fit: cover; width: 40px; }
+	}
+	.ddwcsub-item-text { display: grid; gap: 2px; min-width: 0; }
+	.ddwcsub-item-name { color: #111827; font-weight: 500; text-decoration: none; }
+	a.ddwcsub-item-name:hover { color: @primary; }
+	.ddwcsub-pill { justify-self: start; margin: 2px 0 0; }
+}
+.ddwcsub-orders-table td:last-child, .ddwcsub-orders-table th:last-child { text-align: right; }
+
+// Items card tools: "Add a product" and "Change price" as two disclosure rows with labeled forms.
+.ddwcsub-tools { border: 1px solid #e5e7eb; border-radius: 10px; margin-top: 16px; overflow: hidden; }
+.ddwcsub-tool + .ddwcsub-tool { border-top: 1px solid #e5e7eb; }
+.ddwcsub-tool > summary {
+	align-items: center; cursor: pointer; display: flex; gap: 12px; list-style: none; padding: 12px 14px;
+	&::-webkit-details-marker { display: none; }
+	&::after {
+		content: ''; flex: none; height: 16px; margin-left: auto; width: 16px; background: #9ca3af;
+		-webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+		transition: transform .15s ease;
+	}
+	&:hover { background: #f9fafb; }
+	&:focus-visible { outline: 2px solid @primary; outline-offset: -2px; }
+}
+.ddwcsub-tool-locked .ddwcsub-tool-summary { align-items: center; display: flex; gap: 12px; padding: 12px 14px; .ddfw-pro-tag { position: static; margin-left: auto; } }
+.ddwcsub-tool[open] > summary { background: #f9fafb; border-bottom: 1px solid #e5e7eb; &::after { transform: rotate(180deg); } }
+// Plain glyph in the text color: the summary text carries the meaning, a tinted tile only added noise.
+.ddwcsub-tool-icon { align-items: center; color: #374151; display: inline-flex; flex: none; justify-content: center; width: 20px; }
+.ddwcsub-tool-text { display: grid; gap: 1px; min-width: 0; strong { color: #111827; font-size: 13px; font-weight: 600; } small { color: #6b7280; font-size: 12px; } }
+.ddwcsub-tool-body { display: grid; gap: 14px; margin: 0; padding: 16px 14px; }
+.ddwcsub-tool-fields { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+.ddwcsub-tool-field {
+	display: grid; gap: 6px; margin: 0;
+	&.is-wide { flex: 1 1 280px; .select2-container { width: 100% !important; } }
+	label { color: #374151; display: block; font-size: 12px; font-weight: 600; line-height: 18px; }
+	// One 40px control height: the select's container was 42.8px (inline line box) and the number box 41.4px.
+	.select2-container { display: block !important; }
+	input[type="number"], input[type="text"] { width: 96px; height: 40px !important; min-height: 40px; margin: 0; box-sizing: border-box; line-height: normal; }
+	small { color: #6b7280; font-size: 12px; }
+}
+.ddwcsub-tool-actions { display: flex; gap: 8px; justify-content: flex-start; .button svg { margin-right: 2px; } }
+.ddwcsub-price-table .ddwcsub-affix input { width: 110px !important; }
+
+// Customer card: one-line email, compact addresses side by side.
+.ddwcsub-customer {
+	align-items: center; display: flex; gap: 12px; margin-bottom: 16px;
+	img { border-radius: 50%; flex: none; }
+}
+.ddwcsub-customer-text {
+	display: grid; gap: 1px; min-width: 0;
+	strong { color: #111827; font-size: 14px; }
+	a { text-decoration: none; }
+	.ddwcsub-customer-email { color: #6b7280; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.ddwcsub-customer-profile { font-size: 12.5px; }
+}
+.ddwcsub-addresses {
+	border-top: 1px solid #f3f4f6; display: grid; gap: 12px; grid-template-columns: 1fr 1fr; padding-top: 14px;
+	h4 { color: #6b7280; font-size: 12px; font-weight: 500; margin: 0 0 4px; }
+	address { color: #111827; font-size: 13px; font-style: normal; line-height: 1.55; overflow-wrap: anywhere; }
+}
+
+
+// Shortcodes tab: rows without icons, so nothing is indented.
+.ddwcsub-shortcodes {
+	.ddwcsub-copy-field { margin-top: 14px; }
+	.ddwcsub-integration-cards { margin-left: 0; }
+}
+
+// Copy field: the value and its copy button in one box.
+.ddwcsub-copy-field {
+	display: inline-flex; align-items: center; max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; background: #f9fafb;
+	code { padding: 6px 4px 6px 10px; background: none; color: #111827; font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+}
+.ddwcsub-copy-btn {
+	display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 3px; padding: 0;
+	border: 0; border-radius: 4px; background: transparent; color: #6b7280; cursor: pointer;
+	svg + svg { display: none; }
+	&:hover { background: #eceef2; color: #111827; }
+	&:focus-visible { outline: 2px solid @primary; outline-offset: -2px; }
+	&.is-copied { color: #15803d; svg:first-child { display: none; } svg + svg { display: block; } }
+}
+
+// Email placeholders: each one copies itself.
+.ddwcsub-tokens { display: inline; }
+.ddwcsub-token {
+	display: inline-block; margin: 2px 2px 2px 0; padding: 0 6px; border: 1px solid #e5e7eb; border-radius: 4px; background: #f9fafb;
+	color: #111827; font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 20px; cursor: pointer;
+	&:hover { border-color: #c7d2fe; background: #eff4ff; }
+	&:focus-visible { outline: 2px solid @primary; outline-offset: 1px; }
+	&.is-copied { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+}
+
+// Free: locked Pro controls and teasers.
+.ddwcsub-locked-action { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; vertical-align: middle; .button[disabled], select[disabled] { cursor: not-allowed; } }
+.wrap .ddwcsub-locked-action .page-title-action { top: 0; margin-left: 0; }
+// Title row: same box as the other title actions (framework gives them 24px below), plus room for the PRO badge's -10px overhang.
+.wrap .wp-heading-inline ~ .ddwcsub-locked-action { margin: 0 10px 24px 6px; .page-title-action { margin: 0 !important; } }
+.ddwcsub-locked-row td { opacity: .75; }
+.ddwcsub-locked-row td:last-child { opacity: 1; }
+.ddwcsub-pro-list { margin: 0 0 12px; padding-left: 18px; list-style: disc; li { margin: 0 0 4px; } }
+.ddwcsub-plans-footer .ddfw-upgrade-to-pro-tag-wrapper { display: inline-flex; align-items: center; gap: 6px; }
+
+// Dashboard Reports teaser: the PRO tag sits inline before the text (the framework positions it absolutely).
+body:has(.devdiggers-wrap) .ddwcsub-pro-lead .ddfw-pro-tag { position: static; margin-right: 6px; vertical-align: middle; }
+
+// The edit-screen-side keeps its width: as an auto track it grew to the longest saved-card name in the card switcher
+// and pushed the screen 108px past a 1440 window.
+.ddwcsub-subscription-screen .ddfw-edit-screen-side { grid-template-columns: minmax(0, 1fr); > * { min-width: 0; } }
+.ddwcsub-pay-switch { grid-template-columns: minmax(0, 1fr); }
+.ddwcsub-pay-switch-row { min-width: 0; }

@@ -1,0 +1,15 @@
+<wpml-config>
+	<admin-texts>
+		<key name="ddwcsub_my_account_endpoint_title" />
+		<key name="ddwcsub_subscribe_label" />
+		<key name="ddwcsub_one_time_label" />
+		<key name="ddwcsub_consent_text" />
+		<key name="ddwcsub_cancel_button_label" />
+		<key name="ddwcsub_cancel_confirm_label" />
+		<key name="ddwcsub_reasons">
+			<key name="*">
+				<key name="label" />
+			</key>
+		</key>
+	</admin-texts>
+</wpml-config>

@@ -1,0 +1,324 @@
+// Product Subscription tab, variation plans and coupon renewals.
+@ddwcsub-primary: var( --ddfw-primary-color, #0256ff );
+@ddwcsub-danger: var( --ddfw-error-color, #d63638 );
+
+.ddwcsub-product-panel,
+.ddwcsub-variation-plans {
+	.ddwcsub-plans-field {
+		padding: 5px 20px 5px 12px;
+
+		.description {
+			display: block;
+			margin: 0 0 8px;
+		}
+	}
+
+	.ddwcsub-panel-heading {
+		font-size: 13px;
+		margin: 8px 0 4px;
+	}
+
+	.ddwcsub-inline {
+		align-items: center;
+		display: inline-flex;
+		flex-wrap: nowrap;
+		gap: 4px;
+	}
+
+	.ddwcsub-col-drag {
+		padding-left: 8px;
+		padding-right: 0;
+		width: 28px;
+	}
+
+	.ddwcsub-col-actions {
+		text-align: right;
+		width: 36px;
+	}
+
+	.ddwcsub-plans-footer {
+		align-items: center;
+		display: flex;
+		gap: 10px;
+		margin: 0;
+		padding: 0;
+
+		.description {
+			margin: 0;
+		}
+	}
+}
+
+
+// Plan card, the same in the product's Subscription tab and a variation. Every control uses the framework's field tokens, and the
+// rules carry #ids-free !important where WooCommerce's product box would otherwise restyle them.
+@plan-h: 40px; // Same as the framework's form fields and its Select2.
+@plan-border: #d1d5db;
+@plan-radius: 6px;
+@plan-text: #111827;
+@plan-muted: #6b7280;
+
+.ddwcsub-plan-editor {
+	max-width: 960px;
+
+	.ddwcsub-plan-row {
+		background: #fff;
+		border: 1px solid #e5e7eb;
+		border-radius: 10px;
+		display: grid;
+		margin: 0 0 12px;
+		padding: 14px 16px;
+		position: relative;
+
+		> .ddwcsub-plan-main,
+		> .ddwcsub-plan-summary,
+		> .ddwcsub-plan-extras {
+			grid-column: 1;
+		}
+	}
+
+	.ddwcsub-plan-main {
+		align-items: flex-end;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 20px;
+	}
+
+	.ddwcsub-plan-field {
+		align-content: start;
+		display: grid;
+		gap: 6px;
+		justify-items: start;
+		margin: 0;
+		min-width: 0;
+
+		> label {
+			color: #374151 !important;
+			display: block;
+			float: none !important;
+			font-size: 12px !important;
+			font-weight: 600;
+			line-height: 1.4 !important;
+			margin: 0 !important;
+			padding: 0 !important;
+			width: auto !important;
+		}
+
+		small {
+			color: @plan-muted;
+			font-size: 12px;
+			line-height: 1.45;
+		}
+	}
+
+	.ddwcsub-plan-pair {
+		align-items: center;
+		display: inline-flex;
+		gap: 8px;
+	}
+
+	// One control look: 40px, #d1d5db, 6px, 13px (framework tokens). Native selects (product box) included.
+	input.ddwcsub-plan-num,
+	select {
+		background-color: #fff;
+		border: 1px solid @plan-border !important;
+		border-radius: @plan-radius !important;
+		box-shadow: none !important;
+		box-sizing: border-box;
+		color: @plan-text;
+		float: none !important;
+		font-size: 13px !important;
+		height: @plan-h !important;
+		line-height: normal !important;
+		margin: 0 !important;
+		max-width: none !important;
+		min-height: @plan-h !important;
+		padding: 0 12px !important;
+		vertical-align: middle;
+
+		// Same as the framework's fields: focus keeps the grey border, no ring.
+		&:focus {
+			border-color: @plan-border !important;
+			box-shadow: none !important;
+			outline: none;
+		}
+	}
+
+	input.ddwcsub-plan-num {
+		width: 72px !important;
+	}
+
+	select {
+		-webkit-appearance: none;
+		appearance: none;
+		background: #fff url( "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E" ) no-repeat right 10px center !important;
+		background-size: 16px 16px !important;
+		cursor: pointer;
+		min-width: 120px;
+		padding-right: 32px !important;
+		width: auto !important;
+	}
+
+	// The framework gives the selection a -4px bottom margin, which leaves its container 37px tall and drops
+	// the box 1.5px below the inputs beside it.
+	.select2-container {
+		min-width: 120px;
+		vertical-align: middle;
+		width: auto !important;
+	}
+
+	.select2-selection--single {
+		height: @plan-h !important;
+		margin: 0 !important;
+
+		.select2-selection__rendered {
+			font-size: 13px;
+			line-height: @plan-h - 2 !important;
+		}
+	}
+
+	// Unit glued to its number: [ 10 | % ], [ $ | 5 ], [ 11 | renewals ].
+	.ddwcsub-plan-affix {
+		align-items: stretch;
+		background: #fff;
+		border: 1px solid @plan-border;
+		border-radius: @plan-radius;
+		box-sizing: border-box;
+		display: inline-flex;
+		height: @plan-h;
+		overflow: hidden;
+
+		input.ddwcsub-plan-num {
+			border: 0 !important;
+			border-radius: 0 !important;
+			box-shadow: none !important;
+			height: @plan-h - 2 !important;
+			min-height: 0 !important;
+			width: 64px !important;
+		}
+
+		.ddwcsub-plan-unit {
+			align-items: center;
+			background: #f9fafb;
+			border-left: 1px solid #e5e7eb;
+			color: @plan-muted;
+			display: inline-flex;
+			font-size: 12px;
+			min-width: 14px;
+			padding: 0 12px;
+			white-space: nowrap;
+		}
+	}
+
+	.ddwcsub-plan-affix-before .ddwcsub-plan-unit {
+		border-left: 0;
+		border-right: 1px solid #e5e7eb;
+		order: -1;
+	}
+
+	// "Trial, fee, length" on its own line under the fields: never floats mid-row, never wraps oddly.
+	.ddwcsub-plan-summary {
+		align-items: center;
+		display: flex;
+		gap: 8px;
+		margin-top: 12px;
+		min-width: 0;
+	}
+
+	.ddwcsub-plan-toggle {
+		align-items: center;
+		background: none;
+		border: 0;
+		border-radius: 6px;
+		box-shadow: none;
+		color: @ddwcsub-primary;
+		cursor: pointer;
+		display: inline-flex;
+		flex: none;
+		font-size: 13px;
+		font-weight: 600;
+		gap: 4px;
+		line-height: 20px;
+		margin: 0 0 0 -4px;
+		padding: 2px 6px 2px 4px;
+		text-decoration: none !important;
+
+		svg {
+			transition: transform 0.15s ease;
+		}
+
+		&[aria-expanded='true'] svg {
+			transform: rotate( 90deg );
+		}
+
+		&:hover,
+		&:focus-visible {
+			background: #eef3ff;
+			outline: none;
+		}
+	}
+
+	.ddwcsub-plan-summary-text {
+		color: @plan-muted;
+		font-size: 12px;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+
+		&::before {
+			color: #d1d5db;
+			content: '·';
+			margin-right: 8px;
+		}
+	}
+
+	.ddwcsub-plan-extras {
+		// Borderless tint: reads as part of the plan, not a second card.
+		background: #f9fafb;
+		border: 0;
+		border-radius: 8px;
+		display: grid;
+		gap: 16px 20px;
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+		margin: 10px 0 0;
+		max-width: 640px;
+		padding: 16px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.ddwcsub-plans-footer {
+		align-items: center;
+		display: flex;
+		gap: 12px;
+		margin: 0;
+		padding: 0;
+
+		.description {
+			color: @plan-muted;
+			margin: 0;
+		}
+	}
+
+}
+
+// Inside the WooCommerce product box the panel has its own padding.
+.ddwcsub-product-panel .ddwcsub-plan-editor,
+.ddwcsub-variation-plans .ddwcsub-plan-editor {
+	margin: 0 0 8px;
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.ddwcsub-plan-editor .ddwcsub-plan-toggle svg {
+		transition: none;
+	}
+}
+
+// Product data box: our own tab icon, and help text under selects instead of squeezed beside them.
+#woocommerce-product-data ul.wc-tabs li.ddwcsub_subscription_options a::before { content: '\f463'; }
+#ddwcsub_product_data p.form-field select + .description,
+#ddwcsub_product_data p.form-field .select2-container + .description,
+#ddwcsub_product_data p.form-field select + .select2-container + .description { display: block; clear: both; margin: 6px 0 0; }

@@ -1,0 +1,324 @@
+<?php
+/**
+ * Dashboard template: subscription analytics rendered through the shared devdiggers-framework dashboard builder.
+ *
+ * @package DevDiggers Subscriptions for WooCommerce
+ * @version 1.0.0
+ */
+
+namespace DDWCSubscriptions\Templates\Admin\Dashboard;
+
+use DDWCSubscriptions\Helper\Dashboard\DDWCSUB_Dashboard_Helper;
+use DevDiggers\Framework\Includes\DDFW_Dashboard;
+use DevDiggers\Framework\Includes\DDFW_Dashboard_Data;
+
+defined( 'ABSPATH' ) || exit();
+
+if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
+	/**
+	 * Dashboard template class
+	 */
+	class DDWCSUB_Dashboard_Template {
+		/**
+		 * Helper.
+		 *
+		 * @var DDWCSUB_Dashboard_Helper
+		 */
+		protected $helper;
+
+		/**
+		 * Range: from, to (UTC), label.
+		 *
+		 * @var array
+		 */
+		protected $range;
+
+		/**
+		 * Metrics of the range.
+		 *
+		 * @var array
+		 */
+		protected $metrics;
+
+		/**
+		 * Construct
+		 */
+		public function __construct() {
+			if ( ! class_exists( '\DevDiggers\Framework\Includes\DDFW_Dashboard' ) ) {
+				return;
+			}
+
+			$this->helper = new DDWCSUB_Dashboard_Helper();
+
+			if ( ! $this->helper->has_subscriptions() ) {
+				ddfw_print_empty_state(
+					[
+						'title'       => __( 'No subscriptions yet', 'devdiggers-subscriptions-for-woocommerce' ),
+						'description' => __( 'MRR, churn, renewals and retention will show here once customers subscribe. Turn on subscriptions in a product\'s Subscription panel to start selling.', 'devdiggers-subscriptions-for-woocommerce' ),
+						'button_url'  => admin_url( 'edit.php?post_type=product' ),
+						'button_text' => __( 'Go to products', 'devdiggers-subscriptions-for-woocommerce' ),
+					]
+				);
+				return;
+			}
+
+			$range         = DDFW_Dashboard_Data::resolve_range( '30_days' ); // Fixed window, never from the URL: other ranges are a Pro report.
+			$this->range   = [
+				'from'  => get_gmt_from_date( $range['from'] . ' 00:00:00' ),
+				'to'    => get_gmt_from_date( $range['to'] . ' 23:59:59' ),
+				'label' => $range['label'],
+			];
+			$this->metrics = $this->helper->remember(
+				'ddwcsub_dashboard_' . md5( $this->range['from'] . $this->range['to'] ),
+				function () {
+					return $this->helper->get_metrics( $this->range['from'], $this->range['to'] );
+				}
+			);
+
+			$this->render();
+		}
+
+		/**
+		 * Percent change, null when there was nothing before.
+		 *
+		 * @param float|null $now Now.
+		 * @param float|null $before Before.
+		 * @return float|null
+		 */
+		protected function change( $now, $before ) {
+			return $before ? 100 * ( (float) $now - $before ) / $before : null;
+		}
+
+		/**
+		 * Percent text or "–".
+		 *
+		 * @param float|null $value Value.
+		 * @return string
+		 */
+		protected function percent( $value ) {
+			return null === $value ? '–' : number_format_i18n( $value, 1 ) . '%';
+		}
+
+		/**
+		 * Card icon.
+		 *
+		 * @param string $paths SVG paths.
+		 * @return string
+		 */
+		protected function icon( $paths ) {
+			return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . $paths . '</svg>';
+		}
+
+		/**
+		 * Render.
+		 *
+		 * @return void
+		 */
+		protected function render() {
+			$m        = $this->metrics;
+			$h        = $this->helper;
+			$from     = $this->range['from'];
+			$to       = $this->range['to'];
+			$label    = $this->range['label'];
+			$length   = ddwcsub_ts( $to ) - ddwcsub_ts( $from ) + 1;
+			$prev     = [ ddwcsub_gmt( ddwcsub_ts( $from ) - $length ), ddwcsub_gmt( ddwcsub_ts( $from ) - 1 ) ];
+			$new_prev = $h->get_new_count( $prev[0], $prev[1] );
+			$rate_old = $h->get_churn_rate( $prev[0], $prev[1] );
+
+			new DDFW_Dashboard(
+				[
+					'columns'       => 4,
+					'header'        => [
+						// One fixed window (this month): picking any date range is a Pro report.
+						'show_date_filter' => false,
+						'date_range'       => DDFW_Dashboard_Data::resolve_range( '30_days' ),
+						/* translators: %s: current user display name. */
+						'welcome'  => esc_html__( 'Welcome back, %s! 👋🏻', 'devdiggers-subscriptions-for-woocommerce' ),
+						'subtitle' => esc_html__( 'Here is how your recurring revenue, renewals and retention are going.', 'devdiggers-subscriptions-for-woocommerce' ),
+						'actions'  => [
+							[
+								'label'   => esc_html__( 'View subscriptions', 'devdiggers-subscriptions-for-woocommerce' ),
+								'url'     => admin_url( 'admin.php?page=ddwcsub-dashboard&menu=subscriptions' ),
+								'primary' => true,
+							],
+						],
+					],
+					'summary_cards' => [
+						[
+							'title'       => esc_html__( 'MRR', 'devdiggers-subscriptions-for-woocommerce' ),
+							'value'       => wc_price( $m['mrr'] ),
+							'value_type'  => 'html',
+							'change'      => $this->change( $m['mrr'], $m['mrr_start'] ),
+							'is_positive' => $m['mrr'] >= $m['mrr_start'],
+							'previous'    => wc_price( $m['mrr_start'] ),
+							/* translators: %s: annual run rate (MRR x 12) */
+							'note'        => sprintf( __( 'ARR %s', 'devdiggers-subscriptions-for-woocommerce' ), wc_price( 12 * $m['mrr'] ) ),
+							'icon'        => $this->icon( '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' ),
+						],
+						[
+							'title' => esc_html__( 'Active subscribers', 'devdiggers-subscriptions-for-woocommerce' ),
+							'value' => $m['active'],
+							/* translators: %s: number of paused subscriptions */
+							'note'  => esc_html( sprintf( __( '%s paused', 'devdiggers-subscriptions-for-woocommerce' ), number_format_i18n( $m['paused'] ) ) ),
+							'icon'  => $this->icon( '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.7"/>' ),
+						],
+						[
+							'title'       => esc_html__( 'New subscriptions', 'devdiggers-subscriptions-for-woocommerce' ),
+							'value'       => $m['new'],
+							'change'      => $this->change( $m['new'], $new_prev ),
+							'is_positive' => $m['new'] >= $new_prev,
+							'previous'    => number_format_i18n( $new_prev ),
+							'icon'        => $this->icon( '<path d="M12 5v14M5 12h14"/>' ),
+						],
+						[
+							'title'       => esc_html__( 'Churn rate', 'devdiggers-subscriptions-for-woocommerce' ),
+							'value'       => $this->percent( $m['churn_rate'] ),
+							'value_type'  => 'text',
+							'change'      => $this->change( $m['churn_rate'], $rate_old ),
+							'is_positive' => (float) $m['churn_rate'] <= (float) $rate_old,
+							'previous'    => $this->percent( $rate_old ),
+							/* translators: %s: number of churned subscriptions */
+							'note'        => esc_html( sprintf( __( '%s ended', 'devdiggers-subscriptions-for-woocommerce' ), number_format_i18n( $m['churned'] ) ) ),
+							'icon'        => $this->icon( '<path d="M3 7l6 6 4-4 8 8"/><path d="M14 17h7v-7"/>' ),
+						],
+					],
+					'charts'        => [
+						[
+							'id'           => 'revenue',
+							'title'        => esc_html__( 'Subscription revenue', 'devdiggers-subscriptions-for-woocommerce' ),
+							'date_label'   => $label,
+							'full_width'   => true,
+							'type'         => 'line',
+							'data'         => $h->get_revenue_series( $from, $to ),
+							'x_key'        => 'date',
+							'value_format' => 'currency',
+							'series'       => [
+								[
+									'key'   => 'renewal',
+									'label' => esc_html__( 'Renewals', 'devdiggers-subscriptions-for-woocommerce' ),
+									'color' => '#0256ff',
+								],
+								[
+									'key'   => 'parent',
+									'label' => esc_html__( 'New subscriptions', 'devdiggers-subscriptions-for-woocommerce' ),
+									'color' => '#0a7a3d',
+								],
+							],
+							'empty'        => [
+								'title' => esc_html__( 'No subscription revenue yet', 'devdiggers-subscriptions-for-woocommerce' ),
+								'desc'  => esc_html__( 'Paid sign-ups and renewals will show here.', 'devdiggers-subscriptions-for-woocommerce' ),
+							],
+						],
+						[
+							'id'         => 'new-churned',
+							'title'      => esc_html__( 'New vs churned', 'devdiggers-subscriptions-for-woocommerce' ),
+							'date_label' => $label,
+							'full_width' => true,
+							'type'       => 'bar',
+							'data'       => $h->get_new_vs_churned_series( $from, $to ),
+							'x_key'      => 'date',
+							'series'     => [
+								[
+									'key'   => 'new',
+									'label' => esc_html__( 'New', 'devdiggers-subscriptions-for-woocommerce' ),
+									'color' => '#0a7a3d',
+								],
+								[
+									'key'   => 'churned',
+									'label' => esc_html__( 'Churned', 'devdiggers-subscriptions-for-woocommerce' ),
+									'color' => '#b42318',
+								],
+							],
+							'empty'      => [
+								'title' => esc_html__( 'No sign-ups or cancellations', 'devdiggers-subscriptions-for-woocommerce' ),
+								'desc'  => esc_html__( 'New and ended subscriptions in this period will show here.', 'devdiggers-subscriptions-for-woocommerce' ),
+							],
+						],
+					],
+					'widgets'       => [
+						[
+							'title' => esc_html__( 'Status mix', 'devdiggers-subscriptions-for-woocommerce' ),
+							'width' => 'half',
+							'chart' => [
+								'id'    => 'status-mix',
+								'type'  => 'doughnut',
+								'data'  => $h->get_status_mix(),
+								'empty' => [
+									'title' => esc_html__( 'No subscriptions yet', 'devdiggers-subscriptions-for-woocommerce' ),
+									'desc'  => esc_html__( 'Each status will show here with its share.', 'devdiggers-subscriptions-for-woocommerce' ),
+								],
+							],
+						],
+						[
+							'title'  => esc_html__( 'Upcoming renewals', 'devdiggers-subscriptions-for-woocommerce' ),
+							'width'  => 'half',
+							'render' => [ $this, 'render_upcoming' ],
+						],
+						[
+							'title'  => esc_html__( 'Reports', 'devdiggers-subscriptions-for-woocommerce' ),
+							'width'  => 'full',
+							'render' => [ $this, 'render_pro_reports' ],
+						],
+					],
+				]
+			);
+		}
+
+		/**
+		 * Pro reports teaser.
+		 *
+		 * @return void
+		 */
+		public function render_pro_reports() {
+			?>
+			<p class="ddwcsub-pro-lead"><?php echo wp_kses_post( ddfw_get_pro_tag() ); ?> <?php esc_html_e( 'See what drives growth and churn with full subscription reports.', 'devdiggers-subscriptions-for-woocommerce' ); ?></p>
+			<ul class="ddwcsub-pro-list">
+				<li><?php esc_html_e( 'MRR movement: new, expansion, contraction, churn', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
+				<li><?php esc_html_e( 'Cohort retention and net revenue retention', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
+				<li><?php esc_html_e( 'Lifetime value, revenue per subscriber and recovered revenue', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
+				<li><?php esc_html_e( 'Renewal health: renewals at risk of failing, before they are due', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
+				<li><?php esc_html_e( 'Revenue forecast, top cancel reasons and cancellations saved', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
+				<li><?php esc_html_e( 'Any date range, compare any two periods, filter by product and currency, CSV export', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
+			</ul>
+			<p><a class="button button-primary" href="<?php echo esc_url( ddwcsub_get_pro_url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Upgrade to Pro', 'devdiggers-subscriptions-for-woocommerce' ); ?></a></p>
+			<?php
+		}
+
+		/**
+		 * Subscription screen URL.
+		 *
+		 * @param int $id Subscription ID.
+		 * @return string
+		 */
+		protected function subscription_url( $id ) {
+			return admin_url( 'admin.php?page=ddwcsub-dashboard&menu=subscriptions&subscription-id=' . absint( $id ) );
+		}
+
+		/**
+		 * Upcoming renewals (next 30 days).
+		 *
+		 * @return void
+		 */
+		public function render_upcoming() {
+			$items = [];
+
+			foreach ( array_slice( $this->metrics['upcoming']['rows'], 0, 8 ) as $row ) {
+				$subscription = ddwcsub_get_subscription( $row['id'] );
+
+				if ( ! $subscription ) {
+					continue;
+				}
+
+				$items[] = [
+					'title' => $subscription->get_title(),
+					/* translators: 1: date of the next charge, 2: number of charges */
+					'meta'  => sprintf( _n( '%1$s · %2$s charge', '%1$s · %2$s charges', $row['charges'], 'devdiggers-subscriptions-for-woocommerce' ), ddwcsub_format_date( $row['next'] ), number_format_i18n( $row['charges'] ) ),
+					'value' => wc_price( $row['amount'], [ 'currency' => $subscription->get_currency() ] ),
+					'url'   => $this->subscription_url( $row['id'] ),
+				];
+			}
+
+			DDFW_Dashboard::render_list( $items, __( 'No renewals in the next 30 days.', 'devdiggers-subscriptions-for-woocommerce' ), false );
+		}
+	}
+}

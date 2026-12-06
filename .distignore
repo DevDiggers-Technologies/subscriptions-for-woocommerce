@@ -1,0 +1,36 @@
+# Files that never ship in the plugin zip.
+# A leading "/" means the plugin root only: devdiggers-framework/src and its build files must ship
+# (WordPress.org guideline 4: human readable source for every compiled file).
+# The plugin's own src/, package.json, webpack.config.js and babel.config.js ship for the same reason.
+/.distignore
+/.git
+/.gitignore
+/build
+/bin
+/composer.json
+/composer.lock
+/Gruntfile.js
+/package-lock.json
+/phpcs.xml
+/config
+/tests
+node_modules
+*.tar.gz
+*.zip
+*.map
+
+# Development-only code: test gateway and the time-travel WP-CLI command
+/dev
+
+# Planning documents (developer only)
+*.md
+
+# Operating System files
+.DS_Store
+Thumbs.db
+__MACOSX
+graphify-out
+.graphifyignore
+
+# Internal competitor report
+/COMPETITOR-REPORT.html
