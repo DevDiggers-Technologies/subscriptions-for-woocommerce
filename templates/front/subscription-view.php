@@ -84,11 +84,6 @@ foreach ( ddwcsub_payments()->get_adapters() as $ddwcsub_adapter ) {
 					<dt><?php echo $subscription->in_trial() ? esc_html__( 'Free trial ends', 'devdiggers-subscriptions-for-woocommerce' ) : ( $subscription->needs_shipping() ? esc_html__( 'Next delivery', 'devdiggers-subscriptions-for-woocommerce' ) : esc_html__( 'Next payment', 'devdiggers-subscriptions-for-woocommerce' ) ); ?></dt>
 					<dd><?php echo esc_html( ddwcsub_format_date( $ddwcsub_next ) ); ?></dd>
 				</div>
-			<?php elseif ( $subscription->has_status( 'paused' ) ) : ?>
-				<div class="ddwcsub-stat-main">
-					<dt><?php esc_html_e( 'Paused until', 'devdiggers-subscriptions-for-woocommerce' ); ?></dt>
-					<dd><?php echo esc_html( ddwcsub_format_date( $subscription->get( 'paused_until_gmt' ) ) ); ?></dd>
-				</div>
 			<?php elseif ( $subscription->get( 'end_gmt' ) ) : ?>
 				<div class="ddwcsub-stat-main">
 					<dt><?php echo $subscription->has_status( 'pending_cancel' ) ? esc_html__( 'Ends on', 'devdiggers-subscriptions-for-woocommerce' ) : esc_html__( 'Ended on', 'devdiggers-subscriptions-for-woocommerce' ); ?></dt>
@@ -143,17 +138,6 @@ foreach ( ddwcsub_payments()->get_adapters() as $ddwcsub_adapter ) {
 			</form>
 		<?php endif; ?>
 
-		<?php if ( $ddwcsub_can( 'resume' ) ) : ?>
-			<div class="ddwcsub-manage" aria-labelledby="ddwcsub-manage">
-				<h3 id="ddwcsub-manage" class="ddwcsub-eyebrow"><?php esc_html_e( 'Manage your next delivery', 'devdiggers-subscriptions-for-woocommerce' ); ?></h3>
-				<div class="ddwcsub-chips">
-					<form method="post">
-						<?php Front::form_fields( $subscription, $channel, 'resume' ); ?>
-						<button type="submit" class="ddwcsub-chip ddwcsub-chip-primary"><?php echo wp_kses( ddwcsub_icon( 'play', 16 ), $ddwcsub_kses ); ?><?php esc_html_e( 'Resume now', 'devdiggers-subscriptions-for-woocommerce' ); ?></button>
-					</form>
-				</div>
-			</div>
-		<?php endif; ?>
 	</section>
 
 	<section class="ddwcsub-card" aria-labelledby="ddwcsub-items">

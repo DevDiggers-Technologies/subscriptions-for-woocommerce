@@ -85,7 +85,6 @@ if ( ! class_exists( 'DDWCSUB_Scheduler_Helper' ) ) {
 			$counts = [
 				'prices'    => $this->apply_price_changes(),
 				'ended'     => $this->end_periods(),
-				'resumed'   => $this->resume_paused(),
 				'renewals'  => $this->queue_due_renewals( $sync ),
 				'retries'   => $this->queue_retries( $sync ),
 				'exhausted' => $this->expire_grace_periods(),
@@ -322,29 +321,6 @@ if ( ! class_exists( 'DDWCSUB_Scheduler_Helper' ) ) {
 						} else {
 							ddwcsub_subscriptions()->transition( $row['id'], 'expired', __( 'All payments of the plan are made and the last period ended.', 'devdiggers-subscriptions-for-woocommerce' ) );
 						}
-					}
-
-					return count( $rows );
-				}
-			);
-		}
-
-		/**
-		 * Paused subscriptions whose resume date came.
-		 *
-		 * @return int
-		 */
-		protected function resume_paused() {
-			global $wpdb;
-
-			return $this->drain(
-				"SELECT id, paused_until_gmt AS sort_key FROM {$wpdb->prefix}ddwcsub_subscriptions WHERE status = 'paused' AND paused_until_gmt IS NOT NULL AND paused_until_gmt <= %s",
-				[ ddwcsub_gmt() ],
-				'paused_until_gmt',
-				'id',
-				function ( $rows ) {
-					foreach ( $rows as $row ) {
-						ddwcsub_actions()->resume( ddwcsub_get_subscription( $row['id'] ), [ 'channel' => 'system' ] );
 					}
 
 					return count( $rows );

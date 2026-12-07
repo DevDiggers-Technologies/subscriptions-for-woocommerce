@@ -51,10 +51,11 @@ foreach ( $it as $file ) {
 	}
 }
 
-// 3. Locked fields are never registered: register_settings must skip ids containing -locked-.
-$admin = file_get_contents( "$root/includes/admin/admin-functions.php" );
-if ( false === strpos( $admin, "'-locked-'" ) ) {
-	$fails[] = 'register_settings no longer skips locked fields';
+// 3. No disabled "Pro" controls (wp.org guideline 5): Pro features are upgrade cards, never a locked field.
+foreach ( [ 'ddfw_locked_field(', 'self::locked(', 'get_avatar(' ] as $needle ) {
+	if ( false !== strpos( implode( '', array_map( 'file_get_contents', glob( "$root/{includes,helper,templates}/{,*/,*/*/}*.php", GLOB_BRACE ) ) ), $needle ) ) {
+		$fails[] = "Locked control or Gravatar in Free: $needle";
+	}
 }
 
 // 4. Only one AJAX action (email toggle) ships.
@@ -73,8 +74,8 @@ foreach ( [ '_ddwcsub_plans', 'get_plans(', 'MAX_PLANS', 'ddwcsub-plan-add' ] as
 }
 
 // 6. Coupons discount the first payment or every renewal (a count of renewals is Pro); no switch proration maths; the
-// dashboard window is fixed (any date range is a Pro report); editing a subscription's products is Pro; customer pause, LTV, renewal health, cancel reasons and the dashboard CSV are Pro.
-foreach ( [ 'renewals_count', 'consume_adjustments', "'limited'", 'function prorate(', 'function add_fee(', 'get_date_range(', "'add_item'", "'remove_item'", 'function change_quantity(', 'function delete_item(', "=> 'allow_pause'", "configuration['max_pause_cycles']", "configuration['cutoff_days']", "'ddwcsub_allow_pause'", 'ddwcsub_cycles', 'function get_ltv(', 'function get_arps(', 'function get_recovered(', 'function get_renewal_health(', 'function get_cancel_reasons(', 'function get_csv_rows(', 'ddwcsub_export_dashboard' ] as $needle ) {
+// dashboard window is fixed (any date range is a Pro report); editing a subscription's products is Pro; pause, retry schedules, LTV, renewal health, cancel reasons and the dashboard CSV are Pro.
+foreach ( [ 'renewals_count', 'consume_adjustments', "'limited'", 'function prorate(', 'function add_fee(', 'get_date_range(', "'add_item'", "'remove_item'", 'function change_quantity(', 'function delete_item(', "=> 'allow_pause'", "configuration['max_pause_cycles']", "configuration['cutoff_days']", "'ddwcsub_allow_pause'", 'ddwcsub_cycles', 'function get_ltv(', 'function get_arps(', 'function get_recovered(', 'function get_renewal_health(', 'function get_cancel_reasons(', 'function get_csv_rows(', 'ddwcsub_export_dashboard', 'function pause(', 'function resume(', 'resume_paused', "'retry_schedule'", '_prepaid_cycles', '_offer_discount', "'-locked-'", 'disabled="disabled"' ] as $needle ) {
 	if ( false !== strpos( $plan_code, $needle ) ) {
 		$fails[] = "Pro-only code in Free: $needle";
 	}

@@ -19,7 +19,7 @@ Sell WooCommerce subscriptions & subscribe & save products. Stripe and PayPal re
 
 Recurring revenue is the most predictable money a store can make, but only when renewals happen on time and customers can manage their own plan without emailing you. A missed charge, a confusing cancel process or a box that keeps shipping after someone moved house all turn into refunds and support tickets.
 
-Recurring Subscriptions for WooCommerce is a free **[WooCommerce subscriptions plugin](https://devdiggers.com/product/woocommerce-subscriptions-plugin/)** that lets you sell any simple or variable product as a subscription or as subscribe & save. Customers pay at checkout, and the plugin charges their saved card or PayPal account on every renewal date, creates a normal WooCommerce renewal order and emails a receipt. Coffee, pet food, supplements, meal kits, software licences, memberships and digital downloads all work.
+DevDiggers Subscriptions for WooCommerce is a free **[WooCommerce subscriptions plugin](https://devdiggers.com/product/woocommerce-subscriptions-plugin/)** that lets you sell any simple or variable product as a subscription or as subscribe & save. Customers pay at checkout, and the plugin charges their saved card or PayPal account on every renewal date, creates a normal WooCommerce renewal order and emails a receipt. Coffee, pet food, supplements, meal kits, software licences, memberships and digital downloads all work.
 
 Customers manage their subscriptions in My Account. They can change the shipping address, update the payment method, resubscribe and cancel, so you do not have to. You see MRR, churn, new subscriptions and upcoming renewals on one dashboard.
 
@@ -27,7 +27,6 @@ The free version has no limits on products, subscribers or renewals, and it take
 
 = Quick Links =
 
-* [View Free Demo](https://demo.devdiggers.com/subscriptions-for-woocommerce/)
 * [View Pro Demo](https://demo.devdiggers.com/woocommerce-subscriptions/)
 * [Full Documentation](https://docs.devdiggers.com/woocommerce-subscriptions/)
 * [Support](https://wordpress.org/support/plugin/devdiggers-subscriptions-for-woocommerce/)
@@ -36,7 +35,7 @@ The free version has no limits on products, subscribers or renewals, and it take
 
 = How it works =
 
-1. Run the setup wizard and pick your defaults: subscription only or subscribe & save, pausing, the consent checkbox and what happens after a failed payment.
+1. Run the setup wizard and pick your defaults: subscription only or subscribe & save, what customers can change, the consent checkbox and what happens after a failed payment.
 2. Open a product, tick Subscription and set the billing period, price or discount, free trial, sign-up fee and length.
 3. The customer chooses the subscription on the product page and pays at checkout with Stripe, PayPal or a manual method.
 4. On each renewal date the plugin charges the saved payment method and creates a WooCommerce renewal order.
@@ -104,7 +103,7 @@ All emails are WooCommerce emails, so they use your email template and can be ed
 * Subscription started, renewal receipt and renewal invoice
 * Renewal reminder before each charge, and a reminder before yearly renewals
 * Trial ending reminder
-* Paused, resumed, cancelled and ended emails
+* Cancellation confirmed and subscription ended emails
 * Renewal skipped because a product is out of stock
 * Admin emails for new subscriptions, cancellations, failed renewals and charges that need review
 
@@ -112,7 +111,7 @@ All emails are WooCommerce emails, so they use your email template and can be ed
 
 The dashboard shows how your subscription business is doing without exporting anything.
 
-* MRR, ARR, active subscriptions, new subscriptions and churn for this month
+* MRR, ARR, active subscriptions, new subscriptions and churn for the last 30 days
 * Revenue chart and new vs churned chart
 * Status mix and upcoming renewals
 
@@ -120,14 +119,14 @@ The dashboard shows how your subscription business is doing without exporting an
 
 * Subscriptions list with search, status, product and date filters, plus CSV export
 * Change the price (with notice to the customer) and the next payment date
-* Charge a renewal now, pause it for a cycle, refund a payment and add notes
+* Charge a renewal now, reactivate an on hold subscription, refund a payment and add notes
 * Out of stock renewals are skipped instead of creating orders you cannot fill
 * Personal data export and erase through the WordPress privacy tools
 * HPOS compatible
 
 = Free vs Pro =
 
-The free version covers everything a store needs to sell subscriptions and keep them renewing: a subscription plan on every product and variation, Stripe and PayPal recurring payments, failed payment retry, address, card and cancel in My Account, legal cancellation tools and a monthly dashboard. **[Recurring Subscriptions for WooCommerce Pro](https://devdiggers.com/product/woocommerce-subscriptions-plugin/)** is for stores that want customers to stay longer and spend more per subscription.
+The free version covers everything a store needs to sell subscriptions and keep them renewing: a subscription plan on every product and variation, Stripe and PayPal recurring payments, failed payment retry, address, card and cancel in My Account, legal cancellation tools and a 30-day dashboard. **[DevDiggers Subscriptions for WooCommerce Pro](https://devdiggers.com/product/woocommerce-subscriptions-plugin/)** is for stores that want customers to stay longer and spend more per subscription.
 
 === More plan options (Pro) ===
 
@@ -158,7 +157,7 @@ The free version covers everything a store needs to sell subscriptions and keep 
 * MRR movement, cohort retention, net revenue retention and saved cancellations
 * Lifetime value, revenue per subscriber, recovered revenue and a revenue forecast
 * Renewal health and top cancellation reasons
-* Any date range, period comparison and CSV export (the free dashboard shows this month)
+* Any date range, period comparison and CSV export (the free dashboard shows the last 30 days)
 * Add subscriptions manually, edit a subscription's products and quantities, and bulk actions on the subscriptions list
 * Migration from other subscription plugins
 * REST API, webhooks and AI assistant (MCP) access
@@ -178,8 +177,8 @@ This plugin connects to the services below.
 * When data is sent: Only when PayPal Payments is active and a customer subscribes with PayPal, and on each renewal of such a subscription. The plugin uses the credentials you connected in the PayPal Payments plugin.
 * What data is sent: The order amount, currency, order number and the saved PayPal payment token.
 * Endpoints: https://api-m.paypal.com and, in sandbox mode, https://api-m.sandbox.paypal.com
-* Terms: https://www.paypal.com/legalhub/useragreement-full
-* Privacy Policy: https://www.paypal.com/myaccount/privacy/privacyPrivacyStatementPopup
+* Terms: https://www.paypal.com/us/legalhub/paypal/useragreement-full
+* Privacy Policy: https://www.paypal.com/us/legalhub/paypal/privacy-full
 
 **2. Stripe API**
 
@@ -216,7 +215,7 @@ Services 3 and 4 are provided by DevDiggers. By using them you agree to the DevD
 * When data is sent: Only when a logged in administrator opens the plugin dashboard and avatars are enabled under Settings > Discussion.
 * What data is sent: A hash of the administrator's email address inside the image URL, plus the usual request data such as IP address and user agent.
 * Endpoint: https://secure.gravatar.com/avatar/
-* Terms of Service: https://automattic.com/terms/
+* Terms of Service: https://automattic.com/tos/
 * Privacy Policy: https://automattic.com/privacy/
 
 This plugin contains no licence checks, no update checks and no telemetry.
@@ -241,7 +240,7 @@ Two third party libraries used by the admin screens ship unmodified under the MI
 
 == Installation ==
 
-1. In your WordPress admin go to Plugins > Add New and search for "Recurring Subscriptions for WooCommerce".
+1. In your WordPress admin go to Plugins > Add New and search for "DevDiggers Subscriptions for WooCommerce".
 2. Click Install Now, then Activate. WooCommerce must be active.
 3. The setup wizard opens. Choose your defaults, or skip it and come back later from DevDiggers Plugins > Subscriptions.
 4. Edit a product, tick Subscription in the Product data box and set the billing period and price.
@@ -261,13 +260,13 @@ For automatic renewals, yes. Use the official WooCommerce Stripe Payment Gateway
 
 Edit the product, tick Subscription, choose "Subscribe & save" as the purchase option and set a discount. Customers then pick between a one-time purchase and the subscription on the product page.
 
-= Can customers pause or cancel their subscription themselves? =
+= Can customers cancel their subscription themselves? =
 
-Customers can cancel from My Account at any time, and you can pause a subscription for them from its admin screen. Letting customers pause and resume on their own comes with Pro.
+Yes. Customers can cancel from My Account at any time, at the end of the paid period or right away, as you choose. Pausing subscriptions is part of the separate Pro plugin.
 
 = What happens when a renewal payment fails? =
 
-The customer gets an email with a link to update their card, and the plugin tries the charge again 3 days later. If that also fails, the subscription goes on hold or is cancelled, whichever you chose. Pro adds custom retry schedules.
+The customer gets an email with a link to update their card, and the plugin tries the charge again 3 days later. If that also fails, the subscription goes on hold or is cancelled, whichever you chose.
 
 = Does it work with the WooCommerce block checkout? =
 

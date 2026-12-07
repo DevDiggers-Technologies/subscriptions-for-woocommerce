@@ -903,7 +903,11 @@ if ( ! class_exists( 'DDFW_MCP' ) ) {
 		public function ajax_save() {
 			$this->verify_request( true );
 
-			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified in verify_request().
+			if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'ddfw-mcp' ) ) {
+				wp_send_json_error( [ 'message' => esc_html__( 'You are not allowed to do this.', 'devdiggers-subscriptions-for-woocommerce' ) ], 403 );
+			}
+
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified above.
 			$key   = isset( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : '';
 			$id    = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
 			$value = ! empty( $_POST['value'] ) && 'false' !== $_POST['value'];
@@ -933,7 +937,11 @@ if ( ! class_exists( 'DDFW_MCP' ) ) {
 		public function ajax_revoke() {
 			$this->verify_request();
 
-			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified in verify_request().
+			if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'ddfw-mcp' ) ) {
+				wp_send_json_error( [ 'message' => esc_html__( 'You are not allowed to do this.', 'devdiggers-subscriptions-for-woocommerce' ) ], 403 );
+			}
+
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified above.
 			$user_id  = isset( $_POST['user'] ) ? absint( $_POST['user'] ) : 0;
 			$grant_id = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
 			// phpcs:enable
@@ -963,7 +971,11 @@ if ( ! class_exists( 'DDFW_MCP' ) ) {
 		public function ajax_run() {
 			$this->verify_request();
 
-			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified in verify_request().
+			if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'ddfw-mcp' ) ) {
+				wp_send_json_error( [ 'message' => esc_html__( 'You are not allowed to do this.', 'devdiggers-subscriptions-for-woocommerce' ) ], 403 );
+			}
+
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified above.
 			$name  = isset( $_POST['ability'] ) ? sanitize_text_field( wp_unslash( $_POST['ability'] ) ) : '';
 			$input = isset( $_POST['input'] ) ? json_decode( sanitize_textarea_field( wp_unslash( $_POST['input'] ) ), true ) : null;
 			// phpcs:enable
@@ -1033,6 +1045,10 @@ if ( ! class_exists( 'DDFW_MCP' ) ) {
 		 */
 		public function ajax_clear_log() {
 			$this->verify_request( true );
+
+			if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'ddfw-mcp' ) ) {
+				wp_send_json_error( [ 'message' => esc_html__( 'You are not allowed to do this.', 'devdiggers-subscriptions-for-woocommerce' ) ], 403 );
+			}
 
 			global $wpdb;
 

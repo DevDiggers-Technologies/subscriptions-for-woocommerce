@@ -285,6 +285,7 @@ if ( ! function_exists( 'ddwcsub_get_statuses' ) ) {
 					'label' => __( 'On hold', 'devdiggers-subscriptions-for-woocommerce' ),
 					'color' => '#c2410c',
 				],
+				// Only the Pro add-on pauses; the label keeps its subscriptions readable if it is deactivated.
 				'paused'         => [
 					'label' => __( 'Paused', 'devdiggers-subscriptions-for-woocommerce' ),
 					'color' => '#0256ff',
@@ -421,7 +422,6 @@ if ( ! function_exists( 'ddwcsub_get_reasons' ) ) {
 				$reason,
 				[
 					'label'  => $reason['slug'],
-					'offer'  => 'none',
 					'status' => 'active',
 				]
 			);
@@ -650,8 +650,6 @@ if ( ! function_exists( 'ddwcsub_icon' ) ) {
 	 */
 	function ddwcsub_icon( $name, $size = 18 ) {
 		$paths = [
-			'pause'        => '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
-			'play'         => '<path d="M7 5v14l11-7z"/>',
 			'skip'         => '<path d="M5 5v14l9-7z"/><path d="M19 5v14"/>',
 			'calendar'     => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
 			'repeat'       => '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
@@ -763,7 +761,7 @@ $GLOBALS['wpdb']->ddwcsub_subscriptionmeta = $GLOBALS['wpdb']->prefix . 'ddwcsub
 
 if ( ! function_exists( 'ddwcsub_actions' ) ) {
 	/**
-	 * The actions service (pause, skip, cancel, …).
+	 * The actions service (address, payment method, cancel, …).
 	 *
 	 * @return DDWCSUB_Actions_Helper
 	 */

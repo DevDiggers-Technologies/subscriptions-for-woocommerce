@@ -25,13 +25,11 @@ foreach ( [ 'ddwcsub_subscriptions', 'ddwcsub_subscription_items', 'ddwcsub_subs
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$ddwcsub_table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed table names on uninstall.
 }
 
-// Pages the plugin created.
-foreach ( [ 'ddwcsub_portal_page_id', 'ddwcsub_cancel_page_id' ] as $ddwcsub_option ) {
-	$ddwcsub_page = absint( get_option( $ddwcsub_option ) );
+// Pages the plugin created. A page the store picked itself (no _ddwcsub_created_page mark) is kept.
+$ddwcsub_page = absint( get_option( 'ddwcsub_cancel_page_id' ) );
 
-	if ( $ddwcsub_page ) {
-		wp_delete_post( $ddwcsub_page, true );
-	}
+if ( $ddwcsub_page && 'yes' === get_post_meta( $ddwcsub_page, '_ddwcsub_created_page', true ) ) {
+	wp_delete_post( $ddwcsub_page, true );
 }
 
 // Options, transients, email settings, product and coupon meta.

@@ -358,11 +358,7 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 			if ( ! ddwcsub_store()->in_stock( $subscription ) && 'backorder' !== $ddwcsub_configuration['out_of_stock_action'] ) {
 				$this->update( $renewal['id'], [ 'status' => 'skipped' ] );
 
-				if ( 'pause' === $ddwcsub_configuration['out_of_stock_action'] ) {
-					ddwcsub_subscriptions()->transition( $subscription, 'paused', __( 'Paused: a product is out of stock.', 'devdiggers-subscriptions-for-woocommerce' ) );
-				} else {
-					ddwcsub_log( $subscription->get_id(), 'charge', __( 'Renewal skipped: a product is out of stock. Nothing was charged.', 'devdiggers-subscriptions-for-woocommerce' ), [ 'renewal_id' => $renewal['id'] ] );
-				}
+				ddwcsub_log( $subscription->get_id(), 'charge', __( 'Renewal skipped: a product is out of stock. Nothing was charged.', 'devdiggers-subscriptions-for-woocommerce' ), [ 'renewal_id' => $renewal['id'] ] );
 
 				ddwcsub_send_email( 'out_of_stock', $subscription );
 				return 'skipped';
@@ -406,8 +402,7 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 		}
 
 		/**
-		 * Coupons that discount every renewal. Entries with a count of renewals left were set by Pro: kept as they
-		 * are, not applied here.
+		 * Coupons that discount every renewal (stored as -1).
 		 *
 		 * @param \WC_Order            $order Order.
 		 * @param DDWCSUB_Subscription $subscription Subscription.
@@ -802,7 +797,7 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 		}
 
 		/**
-		 * Renew now (customer or admin): bring the next payment forward to now and process it.
+		 * Renew now: bring the next payment forward to now and process it.
 		 *
 		 * @param DDWCSUB_Subscription $subscription Subscription.
 		 * @return int Renewal ID.

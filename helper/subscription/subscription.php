@@ -286,12 +286,6 @@ if ( ! class_exists( 'DDWCSUB_Subscription' ) ) {
 		 * @return string
 		 */
 		public function get_price_string() {
-			$prepaid = absint( $this->get_meta( '_prepaid_cycles' ) );
-
-			if ( $prepaid > 1 ) {
-				return ddwcsub_price_string( $this->get_recurring_total() * $prepaid, $this->get_period(), $this->get_interval() * $prepaid, $this->get_currency() );
-			}
-
 			return ddwcsub_price_string( $this->get_recurring_total(), $this->get_period(), $this->get_interval(), $this->get_currency() );
 		}
 

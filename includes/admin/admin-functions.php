@@ -149,12 +149,8 @@ if ( ! class_exists( 'DDWCSUB_Admin_Functions' ) ) {
 					$message   = __( 'Price change scheduled and the customer notified.', 'devdiggers-subscriptions-for-woocommerce' );
 					break;
 
-				case 'pause':
-					$result = $actions->pause( $subscription, 1, $context );
-					break;
-
-				case 'resume':
-					$result = $actions->resume_by_store( $subscription, $context );
+				case 'unhold':
+					$result = $actions->reactivate_by_store( $subscription, $context );
 					break;
 
 				case 'reactivate':
@@ -369,8 +365,7 @@ if ( ! class_exists( 'DDWCSUB_Admin_Functions' ) ) {
 			foreach ( DDWCSUB_Configuration_Template::get_all_sections( $this->ddwcsub_configuration ) as $tab => $sections ) {
 				foreach ( $sections as $section ) {
 					foreach ( isset( $section['fields'] ) ? $section['fields'] : [] as $field ) {
-						// Locked Pro fields are shown disabled and never saved.
-						if ( empty( $field['name'] ) || ( isset( $field['id'] ) && false !== strpos( $field['id'], '-locked-' ) ) ) {
+						if ( empty( $field['name'] ) ) {
 							continue;
 						}
 
@@ -459,7 +454,6 @@ if ( ! class_exists( 'DDWCSUB_Admin_Functions' ) ) {
 				$clean[ $slug ] = [
 					'slug'   => $slug,
 					'label'  => $label,
-					'offer'  => ! empty( $row['offer'] ) ? sanitize_key( $row['offer'] ) : 'none',
 					'status' => ! empty( $row['status'] ) ? 'active' : 'inactive',
 				];
 			}

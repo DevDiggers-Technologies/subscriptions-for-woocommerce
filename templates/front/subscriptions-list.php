@@ -48,10 +48,7 @@ $ddwcsub_row = function ( $ddwcsub_sub, $ddwcsub_pay ) use ( $view_url ) {
 	$ddwcsub_prod  = $ddwcsub_first ? wc_get_product( $ddwcsub_first['variation_id'] ? $ddwcsub_first['variation_id'] : $ddwcsub_first['product_id'] ) : null;
 	$ddwcsub_when  = '';
 
-	if ( $ddwcsub_sub->has_status( 'paused' ) && $ddwcsub_sub->get( 'paused_until_gmt' ) ) {
-		/* translators: %s: date */
-		$ddwcsub_when = sprintf( __( 'paused until %s', 'devdiggers-subscriptions-for-woocommerce' ), ddwcsub_format_date( $ddwcsub_sub->get( 'paused_until_gmt' ) ) );
-	} elseif ( $ddwcsub_sub->has_status( 'pending_cancel' ) && $ddwcsub_sub->get( 'end_gmt' ) ) {
+	if ( $ddwcsub_sub->has_status( 'pending_cancel' ) && $ddwcsub_sub->get( 'end_gmt' ) ) {
 		/* translators: %s: date */
 		$ddwcsub_when = sprintf( __( 'ends %s', 'devdiggers-subscriptions-for-woocommerce' ), ddwcsub_format_date( $ddwcsub_sub->get( 'end_gmt' ) ) );
 	} elseif ( $ddwcsub_sub->has_status( 'active' ) && $ddwcsub_sub->get( 'next_payment_gmt' ) ) {

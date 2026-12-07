@@ -362,7 +362,7 @@ select.select2-hidden-accessible { min-width: 0 !important; max-width: 1px !impo
 // Customer card: one-line email, compact addresses side by side.
 .ddwcsub-customer {
 	align-items: center; display: flex; gap: 12px; margin-bottom: 16px;
-	img { border-radius: 50%; flex: none; }
+	.ddwcsub-avatar { align-items: center; background: #eff4ff; border-radius: 50%; color: #0256ff; display: flex; flex: none; font-size: 16px; font-weight: 600; height: 40px; justify-content: center; width: 40px; }
 }
 .ddwcsub-customer-text {
 	display: grid; gap: 1px; min-width: 0;
@@ -408,11 +408,7 @@ select.select2-hidden-accessible { min-width: 0 !important; max-width: 1px !impo
 	&.is-copied { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
 }
 
-// Free: locked Pro controls and teasers.
-.ddwcsub-locked-action { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; vertical-align: middle; .button[disabled], select[disabled] { cursor: not-allowed; } }
-.wrap .ddwcsub-locked-action .page-title-action { top: 0; margin-left: 0; }
-// Title row: same box as the other title actions (framework gives them 24px below), plus room for the PRO badge's -10px overhang.
-.wrap .wp-heading-inline ~ .ddwcsub-locked-action { margin: 0 10px 24px 6px; .page-title-action { margin: 0 !important; } }
+// Free: Pro teasers.
 .ddwcsub-locked-row td { opacity: .75; }
 .ddwcsub-locked-row td:last-child { opacity: 1; }
 .ddwcsub-pro-list { margin: 0 0 12px; padding-left: 18px; list-style: disc; li { margin: 0 0 4px; } }

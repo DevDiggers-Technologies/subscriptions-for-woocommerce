@@ -319,6 +319,8 @@ if ( ! class_exists( 'DDWCSUB_Install' ) ) {
 
 				if ( $page_id && ! is_wp_error( $page_id ) ) {
 					update_option( $option, $page_id );
+					// Marks the page as ours: uninstall deletes only pages the plugin created, never a page the store chose.
+					update_post_meta( $page_id, '_ddwcsub_created_page', 'yes' );
 				}
 			}
 		}

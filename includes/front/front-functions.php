@@ -131,12 +131,7 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 				return '<span class="ddwcsub-price">' . wp_kses_post( wc_price( wc_get_price_to_display( $product, [ 'price' => DDWCSUB_Plan_Helper::get_price( $product, $plan ) ] ) ) ) . ' <span class="ddwcsub-price-period">' . esc_html( ddwcsub_period_label( $plan['period'], $plan['interval'] ) ) . '</span></span>';
 			}
 
-			$best = '';
-
-			foreach ( $plans as $candidate ) {
-				$label = DDWCSUB_Plan_Helper::get_savings_label( $product, $candidate );
-				$best  = $label && strnatcmp( $label, $best ) > 0 ? $label : $best;
-			}
+			$best = DDWCSUB_Plan_Helper::get_savings_label( $product, $plan );
 
 			return $html . ( $best ? ' <span class="ddwcsub-price-save">' . esc_html(
 				sprintf(
@@ -359,12 +354,14 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 			// ponytail: one line, because the block cart joins separate item-data rows with " / ".
 			$first  = ddwcsub_format_date( DDWCSUB_Cart_Helper::first_renewal_date( $plan ) );
 			$data[] = [
-				'key'   => __( 'Subscription', 'devdiggers-subscriptions-for-woocommerce' ),
-				'value' => DDWCSUB_Plan_Helper::describe( $plan ) . ', ' . ( $plan['trial_length']
-					/* translators: %s: date */
-					? sprintf( __( 'first payment %s', 'devdiggers-subscriptions-for-woocommerce' ), $first )
-					/* translators: %s: date */
-					: sprintf( __( 'first renewal %s', 'devdiggers-subscriptions-for-woocommerce' ), $first ) ),
+				'key'   => esc_html__( 'Subscription', 'devdiggers-subscriptions-for-woocommerce' ),
+				'value' => esc_html(
+					DDWCSUB_Plan_Helper::describe( $plan ) . ', ' . ( $plan['trial_length']
+						/* translators: %s: date */
+						? sprintf( __( 'first payment %s', 'devdiggers-subscriptions-for-woocommerce' ), $first )
+						/* translators: %s: date */
+						: sprintf( __( 'first renewal %s', 'devdiggers-subscriptions-for-woocommerce' ), $first ) )
+				),
 			];
 
 			return $data;
@@ -490,7 +487,7 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 			$logout   = isset( $items['customer-logout'] ) ? $items['customer-logout'] : null;
 
 			unset( $items['customer-logout'] );
-			$items[ $endpoint ] = $this->ddwcsub_configuration['my_account_endpoint_title'];
+			$items[ $endpoint ] = esc_html( $this->ddwcsub_configuration['my_account_endpoint_title'] );
 
 			if ( null !== $logout ) {
 				$items['customer-logout'] = $logout;
@@ -514,9 +511,9 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 				$id    = absint( $wp->query_vars[ $endpoint ] );
 				$title = $id ? sprintf(
 					/* translators: %s: subscription number */
-					__( 'Subscription %s', 'devdiggers-subscriptions-for-woocommerce' ),
-					ddwcsub_number( $id )
-				) : $this->ddwcsub_configuration['my_account_endpoint_title'];
+					esc_html__( 'Subscription %s', 'devdiggers-subscriptions-for-woocommerce' ),
+					esc_html( ddwcsub_number( $id ) )
+				) : esc_html( $this->ddwcsub_configuration['my_account_endpoint_title'] );
 			}
 
 			return $title;
@@ -750,7 +747,6 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 					$result = ddwcsub_actions()->run( $subscription, $do, $this->posted_action_args(), $context );
 
 					$messages = [
-						'resume'         => __( 'Your subscription is active again.', 'devdiggers-subscriptions-for-woocommerce' ),
 						'address'        => __( 'Your address is updated.', 'devdiggers-subscriptions-for-woocommerce' ),
 						'payment_method' => __( 'Your payment method is updated.', 'devdiggers-subscriptions-for-woocommerce' ),
 						'reactivate'     => __( 'Your subscription will continue.', 'devdiggers-subscriptions-for-woocommerce' ),

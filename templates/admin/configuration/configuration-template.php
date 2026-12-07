@@ -235,20 +235,6 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 		}
 
 		/**
-		 * A Pro field: shown disabled with a PRO tag, never registered or saved.
-		 *
-		 * @param array  $field Field.
-		 * @param string $value Value to show (the Pro default).
-		 * @return array
-		 */
-		protected static function locked( $field, $value = '' ) {
-			$field['value'] = $value;
-			unset( $field['sanitize'] );
-
-			return ddfw_locked_field( $field, 'ddwcsub' );
-		}
-
-		/**
 		 * Every tab's sections.
 		 *
 		 * @param array $c Configuration.
@@ -370,11 +356,10 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 							self::select(
 								'out_of_stock_action',
 								__( 'When a product is out of stock', 'devdiggers-subscriptions-for-woocommerce' ),
-								__( 'What a renewal does when it cannot ship. Skip and pause email the customer; backorder charges as usual.', 'devdiggers-subscriptions-for-woocommerce' ),
+								__( 'What a renewal does when it cannot ship. Skip emails the customer; backorder charges as usual.', 'devdiggers-subscriptions-for-woocommerce' ),
 								[
 									'backorder' => __( 'Charge and backorder', 'devdiggers-subscriptions-for-woocommerce' ),
 									'skip'      => __( 'Skip this renewal (no charge)', 'devdiggers-subscriptions-for-woocommerce' ),
-									'pause'     => __( 'Pause the subscription', 'devdiggers-subscriptions-for-woocommerce' ),
 								],
 								$c
 							),
@@ -398,43 +383,17 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 							'description' => __( 'In My Account › Subscriptions. Canceling is always possible: the law requires it.', 'devdiggers-subscriptions-for-woocommerce' ),
 						],
 						'fields' => [
-							self::locked( self::checkbox( 'allow_pause', __( 'Pause and resume', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Pause for a few deliveries; nothing is charged or shipped while paused.', 'devdiggers-subscriptions-for-woocommerce' ), $c ) ),
-							self::locked( self::number( 'max_pause_cycles', __( 'Longest pause', 'devdiggers-subscriptions-for-woocommerce' ), __( 'In deliveries.', 'devdiggers-subscriptions-for-woocommerce' ), $c, 1, 24 ), '3' ),
-							self::locked( self::checkbox( 'allow_skip', __( 'Skip the next delivery', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Moves the next payment one period later.', 'devdiggers-subscriptions-for-woocommerce' ), $c ) ),
-							self::locked( self::number( 'max_skips_in_row', __( 'Most skips in a row', 'devdiggers-subscriptions-for-woocommerce' ), __( '0 = no limit. Resets after a paid renewal.', 'devdiggers-subscriptions-for-woocommerce' ), $c, 0, 24 ), '2' ),
-							self::locked( self::checkbox( 'allow_reschedule', __( 'Change the next date', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Pick another day for the next renewal.', 'devdiggers-subscriptions-for-woocommerce' ), $c ) ),
-							self::locked( self::number( 'reschedule_max_days', __( 'Move up to', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Days after the current next date. 0 = no limit.', 'devdiggers-subscriptions-for-woocommerce' ), $c, 0, 365 ), '60' ),
-							self::locked( self::checkbox( 'allow_frequency', __( 'Change frequency', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Choose another of the product\'s plans; its discount applies.', 'devdiggers-subscriptions-for-woocommerce' ), $c ) ),
-							self::locked( self::checkbox( 'allow_quantity', __( 'Change quantity', 'devdiggers-subscriptions-for-woocommerce' ), __( 'For the next renewals.', 'devdiggers-subscriptions-for-woocommerce' ), $c ) ),
-							self::locked( self::checkbox( 'allow_swap', __( 'Swap products and edit boxes', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Swap for another variation (or another product, below) and change build-a-box contents.', 'devdiggers-subscriptions-for-woocommerce' ), $c ) ),
-							self::locked(
-								self::select(
-									'swap_scope',
-									__( 'Swap to', 'devdiggers-subscriptions-for-woocommerce' ),
-									__( 'Which products a customer can swap to. Only products with a plan on the same schedule are offered.', 'devdiggers-subscriptions-for-woocommerce' ),
-									[
-										'variations' => __( 'Other variations of the same product', 'devdiggers-subscriptions-for-woocommerce' ),
-										'products'   => __( 'Any subscription product', 'devdiggers-subscriptions-for-woocommerce' ),
-									],
-									$c
-								)
-							),
-							self::locked( self::checkbox( 'allow_switch', __( 'Upgrade and downgrade (with proration)', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Change plan mid-period: upgrades pay the prorated difference now. Downgrades of digital products keep the difference as credit; downgrades of physical products switch at once with no credit, since the delivery already shipped. In a free trial the new price starts with the first payment. The customer sees the amount first.', 'devdiggers-subscriptions-for-woocommerce' ), $c ) ),
-							self::locked( self::checkbox( 'allow_add_one_time', __( 'Add products to the next order', 'devdiggers-subscriptions-for-woocommerce' ), __( 'One-time extras shipped with the next renewal.', 'devdiggers-subscriptions-for-woocommerce' ), $c ) ),
 							self::checkbox( 'allow_address', __( 'Change the delivery address', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Used from the next renewal.', 'devdiggers-subscriptions-for-woocommerce' ), $c ),
 							self::checkbox( 'allow_payment_update', __( 'Change the payment method', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Choose a saved card or add one; a failed renewal is retried with it right away.', 'devdiggers-subscriptions-for-woocommerce' ), $c ),
-							self::locked( self::checkbox( 'allow_renew_now', __( 'Order now', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Charge and ship the next renewal today; the schedule restarts from today.', 'devdiggers-subscriptions-for-woocommerce' ), $c ) ),
-							self::locked( self::checkbox( 'allow_auto_renew_toggle', __( 'Turn automatic payments off and on', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Customers can switch to paying each renewal by link instead of an automatic charge, and back.', 'devdiggers-subscriptions-for-woocommerce' ), $c ) ),
 							self::checkbox( 'allow_resubscribe', __( 'Subscribe again', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Ended and canceled subscriptions show "Subscribe again": the same products and frequency go to the cart, without a second free trial or sign-up fee.', 'devdiggers-subscriptions-for-woocommerce' ), $c ),
 						],
 					],
 					[
 						'header' => [
 							'heading'     => __( 'Changes and cancellations', 'devdiggers-subscriptions-for-woocommerce' ),
-							'description' => __( 'How close to a renewal customers can still change it, how long they commit for, and when a cancellation takes effect.', 'devdiggers-subscriptions-for-woocommerce' ),
+							'description' => __( 'How long customers commit for, and when a cancellation takes effect.', 'devdiggers-subscriptions-for-woocommerce' ),
 						],
 						'fields' => [
-							self::locked( self::number( 'cutoff_days', __( 'Cut-off before a renewal', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Days before the next renewal when customers can no longer pause, skip or change it (you are preparing the shipment). Canceling is never blocked.', 'devdiggers-subscriptions-for-woocommerce' ), $c, 0, 30 ), '1' ),
 							self::number( 'min_renewals_before_cancel', __( 'Minimum term', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Renewals a customer commits to. Canceling is still accepted online at any time; it takes effect when the committed renewals are paid. 0 = none.', 'devdiggers-subscriptions-for-woocommerce' ), $c, 0, 60 ),
 							self::select(
 								'cancel_timing',
@@ -455,7 +414,7 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 						[
 							esc_html__( 'Passwordless sign-in links on a Manage subscription page', 'devdiggers-subscriptions-for-woocommerce' ),
 							esc_html__( 'One-click skip, update card and manage buttons in every email', 'devdiggers-subscriptions-for-woocommerce' ),
-							esc_html__( 'Skip, reschedule, change frequency, quantity and swap products', 'devdiggers-subscriptions-for-woocommerce' ),
+							esc_html__( 'Pause and resume, skip, change frequency, quantity and swap products', 'devdiggers-subscriptions-for-woocommerce' ),
 							esc_html__( 'Upgrade and downgrade with proration, add one-time products to the next box', 'devdiggers-subscriptions-for-woocommerce' ),
 						]
 					),
@@ -494,20 +453,9 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 					[
 						'header' => [
 							'heading'     => __( 'Failed payments', 'devdiggers-subscriptions-for-woocommerce' ),
-							'description' => __( 'Soft declines (insufficient funds, network) are retried; hard declines (stolen or closed card) are never retried; payments that need authentication get a pay link. The customer is emailed each time with a link to update the card in My Account.', 'devdiggers-subscriptions-for-woocommerce' ),
+							'description' => __( 'Soft declines (insufficient funds, network) are retried once, three days after the payment failed; hard declines (stolen or closed card) are never retried; payments that need authentication get a pay link. The customer is emailed each time with a link to update the card in My Account.', 'devdiggers-subscriptions-for-woocommerce' ),
 						],
 						'fields' => [
-							self::locked(
-								self::text(
-									'retry_schedule',
-									__( 'Retry schedule', 'devdiggers-subscriptions-for-woocommerce' ),
-									__( 'Days after the first failure, comma separated. E.g. "1,3,5,7" retries 4 times over a week.', 'devdiggers-subscriptions-for-woocommerce' ),
-									$c,
-									'text',
-									[]
-								),
-								'1,3,5,7'
-							),
 							self::number( 'grace_days', __( 'Grace period', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Days the subscription stays usable while a renewal is unpaid (Visa asks for at least 7 days to pay another way).', 'devdiggers-subscriptions-for-woocommerce' ), $c, 0, 60 ),
 							self::select(
 								'after_dunning',
@@ -519,10 +467,19 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 								],
 								$c
 							),
-							self::locked( self::number( 'card_expiry_days', __( 'Card expiry warning', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Look this many days ahead and email customers whose card expires before their next renewal.', 'devdiggers-subscriptions-for-woocommerce' ), $c, 0, 120 ), '30' ),
 							self::number( 'india_mandate_limit', __( 'India e-mandate limit (INR)', 'devdiggers-subscriptions-for-woocommerce' ), __( 'RBI rules: INR renewals above this amount need the customer to authenticate, so they get a pay link instead of an automatic charge. 0 = off.', 'devdiggers-subscriptions-for-woocommerce' ), $c, 0, 1000000 ),
 						],
 					],
+					self::pro_card(
+						'retention.webp',
+						esc_html__( 'Recover more failed payments', 'devdiggers-subscriptions-for-woocommerce' ),
+						esc_html__( 'A separate Pro plugin adds a smarter dunning engine on top of this one.', 'devdiggers-subscriptions-for-woocommerce' ),
+						[
+							esc_html__( 'Your own retry schedule, such as 1, 3, 5 and 7 days', 'devdiggers-subscriptions-for-woocommerce' ),
+							esc_html__( 'Card expiry warnings before the next renewal', 'devdiggers-subscriptions-for-woocommerce' ),
+							esc_html__( 'Recovered revenue on the dashboard', 'devdiggers-subscriptions-for-woocommerce' ),
+						]
+					),
 				],
 				'legal'        => [
 					[
@@ -609,7 +566,6 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 					[
 						'slug'   => '',
 						'label'  => '',
-						'offer'  => 'none',
 						'status' => 'active',
 					]
 				);
@@ -621,8 +577,6 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 					<td class="ddwcsub-col-drag"><span class="ddwcsub-drag-handle" role="button" tabindex="0" aria-label="<?php esc_attr_e( 'Reorder. Drag, or use the up and down arrow keys.', 'devdiggers-subscriptions-for-woocommerce' ); ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg></span></td>
 					<td>
 						<input type="hidden" name="<?php echo esc_attr( $name( 'slug' ) ); ?>" value="<?php echo esc_attr( $reason['slug'] ); ?>" />
-						<?php // ponytail: the offer set with Pro rides along unchanged, so moving back to Pro keeps it. ?>
-						<input type="hidden" name="<?php echo esc_attr( $name( 'offer' ) ); ?>" value="<?php echo esc_attr( $reason['offer'] ); ?>" />
 						<input type="text" class="regular-text" name="<?php echo esc_attr( $name( 'label' ) ); ?>" value="<?php echo esc_attr( $reason['label'] ); ?>" aria-label="<?php esc_attr_e( 'Reason', 'devdiggers-subscriptions-for-woocommerce' ); ?>" />
 					</td>
 					<td class="ddwcsub-col-center"><input type="checkbox" name="<?php echo esc_attr( $name( 'status' ) ); ?>" value="active" <?php checked( 'active', $reason['status'] ); ?> aria-label="<?php esc_attr_e( 'Active', 'devdiggers-subscriptions-for-woocommerce' ); ?>" /></td>
@@ -755,12 +709,7 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 										<span class="ddwcsub-list-meta"><?php echo esc_html( $pro_email[1] ); ?></span>
 									</td>
 									<td><?php echo $pro_email[2] ? esc_html__( 'Store', 'devdiggers-subscriptions-for-woocommerce' ) : esc_html__( 'Customer', 'devdiggers-subscriptions-for-woocommerce' ); ?></td>
-									<td class="ddwcsub-col-center">
-										<label class="ddwcsub-switch">
-											<input type="checkbox" disabled="disabled" />
-											<span class="screen-reader-text"><?php echo esc_html( $pro_email[0] ); ?></span>
-										</label>
-									</td>
+									<td class="ddwcsub-col-center">&ndash;</td>
 									<td class="ddwcsub-col-actions"><a class="button button-small" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( ddwcsub_get_pro_url() ); ?>"><?php esc_html_e( 'Upgrade to Pro', 'devdiggers-subscriptions-for-woocommerce' ); ?></a></td>
 								</tr>
 							<?php endforeach; ?>

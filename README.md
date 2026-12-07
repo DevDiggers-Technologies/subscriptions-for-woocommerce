@@ -1,10 +1,10 @@
-# Recurring Subscriptions for WooCommerce
+# DevDiggers Subscriptions for WooCommerce
 
 Sell WooCommerce subscriptions and subscribe & save products with Stripe and PayPal recurring payments, free trials, failed payment retry and customer self-service in My Account.
 
 **Source:** [github.com/DevDiggers-Technologies/subscriptions-for-woocommerce](https://github.com/DevDiggers-Technologies/subscriptions-for-woocommerce)
 
-**Live Demo:** [Free](https://demo.devdiggers.com/subscriptions-for-woocommerce/) · [Pro](https://demo.devdiggers.com/woocommerce-subscriptions/)
+**Live Demo:** [Pro](https://demo.devdiggers.com/woocommerce-subscriptions/)
 
 | | |
 |---|---|
@@ -31,7 +31,7 @@ Any simple product or variation can be sold as a subscription, or as subscribe &
 - **Legal:** German cancellation page and footer link, EU withdrawal button, cancellation notices list, terms reminder and price change emails.
 - **Emails:** 19 WooCommerce emails for customers and admins.
 - **Dashboard:** MRR, ARR, active, new, churn, revenue and new vs churned charts, status mix, upcoming renewals, for the current month.
-- **Admin:** subscriptions list with filters and CSV export, change price and next date, charge now, pause for a cycle, refunds, notes.
+- **Admin:** subscriptions list with filters and CSV export, change price and next date, charge now, reactivate on hold, refunds, notes.
 - **Other:** setup wizard, out of stock handling, downloadable products, privacy export and erase.
 
 ## Free vs Pro
@@ -48,7 +48,7 @@ Any simple product or variation can be sold as a subscription, or as subscribe &
 | Stripe, PayPal and manual renewals | Yes | Yes |
 | Square, Mollie, Razorpay and Wallet gateways | No | Yes |
 | Address, payment method, cancel | Yes | Yes |
-| Customer pause and resume | No | Yes |
+| Pause and resume | No | Yes |
 | Admin: edit a subscription's products and quantities | No | Yes |
 | Skip, reschedule, frequency, quantity, swap | No | Yes |
 | Upgrade or downgrade with proration, one-time add-ons | No | Yes |

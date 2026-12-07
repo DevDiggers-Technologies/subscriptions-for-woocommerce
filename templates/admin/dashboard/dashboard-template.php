@@ -62,7 +62,7 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 				return;
 			}
 
-			$range         = DDFW_Dashboard_Data::resolve_range( '30_days' ); // Fixed window, never from the URL: other ranges are a Pro report.
+			$range         = DDFW_Dashboard_Data::resolve_range( '30_days' ); // The dashboard covers the last 30 days.
 			$this->range   = [
 				'from'  => get_gmt_from_date( $range['from'] . ' 00:00:00' ),
 				'to'    => get_gmt_from_date( $range['to'] . ' 23:59:59' ),
@@ -129,7 +129,6 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 				[
 					'columns'       => 4,
 					'header'        => [
-						// One fixed window (this month): picking any date range is a Pro report.
 						'show_date_filter' => false,
 						'date_range'       => DDFW_Dashboard_Data::resolve_range( '30_days' ),
 						/* translators: %s: current user display name. */
@@ -158,8 +157,6 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 						[
 							'title' => esc_html__( 'Active subscribers', 'devdiggers-subscriptions-for-woocommerce' ),
 							'value' => $m['active'],
-							/* translators: %s: number of paused subscriptions */
-							'note'  => esc_html( sprintf( __( '%s paused', 'devdiggers-subscriptions-for-woocommerce' ), number_format_i18n( $m['paused'] ) ) ),
 							'icon'  => $this->icon( '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.7"/>' ),
 						],
 						[

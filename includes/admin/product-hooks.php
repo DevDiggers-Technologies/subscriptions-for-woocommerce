@@ -284,19 +284,13 @@ if ( ! class_exists( 'DDWCSUB_Product_Hooks' ) ) {
 				'all'   => esc_html__( 'Every renewal', 'devdiggers-subscriptions-for-woocommerce' ),
 			];
 
-			// A count of renewals set with Pro: shown and kept, applied again once Pro is active.
-			if ( $renewals > 0 ) {
-				/* translators: %d: number of renewals */
-				$options['pro'] = esc_html( sprintf( _n( 'First payment and the next %d renewal (needs Pro)', 'First payment and the next %d renewals (needs Pro)', $renewals, 'devdiggers-subscriptions-for-woocommerce' ), $renewals ) );
-			}
-
 			echo '<div class="ddwcsub-coupon">';
 
 			woocommerce_wp_select(
 				[
 					'id'          => 'ddwcsub_renewals_mode',
 					'label'       => esc_html__( 'Applies to renewals', 'devdiggers-subscriptions-for-woocommerce' ),
-					'value'       => $renewals > 0 ? 'pro' : ( $renewals < 0 ? 'all' : 'first' ),
+					'value'       => $renewals < 0 ? 'all' : 'first',
 					'options'     => $options,
 					'desc_tip'    => true,
 					'description' => esc_html__( 'For subscription orders: whether this coupon also discounts renewal payments, not only the first payment.', 'devdiggers-subscriptions-for-woocommerce' ),
@@ -325,10 +319,6 @@ if ( ! class_exists( 'DDWCSUB_Product_Hooks' ) ) {
 			}
 
 			$mode = isset( $_POST['ddwcsub_renewals_mode'] ) ? sanitize_key( wp_unslash( $_POST['ddwcsub_renewals_mode'] ) ) : 'first';
-
-			if ( 'pro' === $mode ) {
-				return; // Count of renewals set with Pro: left as it is.
-			}
 
 			update_post_meta( $post_id, '_ddwcsub_renewals', 'all' === $mode ? '-1' : '' );
 		}

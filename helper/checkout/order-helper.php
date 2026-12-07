@@ -206,7 +206,7 @@ if ( ! class_exists( 'DDWCSUB_Order_Helper' ) ) {
 				$subscription->update_meta( '_shipping_mode', $shipping_mode );
 			}
 
-			// Coupons that discount every renewal (-1). A count of renewals (positive value) is a Pro setting.
+			// Coupons set to discount every renewal (-1).
 			$coupons = [];
 
 			foreach ( $order->get_coupon_codes() as $code ) {
@@ -264,7 +264,7 @@ if ( ! class_exists( 'DDWCSUB_Order_Helper' ) ) {
 				// Renewals keep this day of the month (31st → last day of shorter months).
 				$local = ( new \DateTimeImmutable( $data['next_payment_gmt'], new \DateTimeZone( 'UTC' ) ) )->setTimezone( wp_timezone() );
 				$subscription->update_meta( '_anchor_day', (int) $local->format( 'j' ) );
-				// What this period cost (kept so Pro has it after an upgrade).
+				// What this period cost.
 				$subscription->update_meta( '_paid_total', (float) $subscription->get( 'recurring_total' ) );
 
 				ddwcsub_subscriptions()->update( $subscription_id, $data );

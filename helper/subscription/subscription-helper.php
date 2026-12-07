@@ -57,7 +57,7 @@ if ( ! class_exists( 'DDWCSUB_Subscription_Helper' ) ) {
 				'ddwcsub_status_transitions',
 				[
 					'pending'        => [ 'active', 'cancelled', 'on_hold' ],
-					'active'         => [ 'paused', 'past_due', 'on_hold', 'pending_cancel', 'cancelled', 'expired' ],
+					'active'         => [ 'past_due', 'on_hold', 'pending_cancel', 'cancelled', 'expired' ],
 					'past_due'       => [ 'active', 'on_hold', 'cancelled', 'pending_cancel', 'expired' ],
 					'on_hold'        => [ 'active', 'cancelled', 'past_due' ],
 					'paused'         => [ 'active', 'cancelled', 'pending_cancel' ],
@@ -338,7 +338,7 @@ if ( ! class_exists( 'DDWCSUB_Subscription_Helper' ) ) {
 							'from' => $from,
 							'to'   => $to,
 						],
-						array_intersect_key( $context, array_flip( [ 'reason', 'offer', 'channel' ] ) )
+						array_intersect_key( $context, array_flip( [ 'reason', 'channel' ] ) )
 					),
 				]
 			);
@@ -656,7 +656,7 @@ if ( ! class_exists( 'DDWCSUB_Subscription_Helper' ) ) {
 			$total = 0.0;
 
 			foreach ( $this->get_items( $subscription_id ) as $item ) {
-				// Extras added with Pro for one order never count toward the recurring total.
+				// One-time extras never count toward the recurring total.
 				if ( 'one_time' === $item['type'] ) {
 					continue;
 				}

@@ -394,18 +394,6 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 		}
 
 		/**
-		 * Paused = subscriptions in the paused status now.
-		 *
-		 * @param array $ids Limit to these subscription IDs (tests, segments).
-		 * @return int
-		 */
-		public function get_paused_count( $ids = [] ) {
-			$counts = $this->status_counts( $ids );
-
-			return isset( $counts['paused'] ) ? $counts['paused'] : 0;
-		}
-
-		/**
 		 * New = subscriptions whose start_gmt is in [from, to].
 		 *
 		 * @param string $from From (UTC).
@@ -743,7 +731,6 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 				'mrr'        => $this->get_mrr( null, $ids ),
 				'mrr_start'  => $this->get_mrr( $from, $ids ),
 				'active'     => $this->get_paying_count( null, $ids ),
-				'paused'     => $this->get_paused_count( $ids ),
 				'new'        => $this->get_new_count( $from, $to, $ids ),
 				'churned'    => $this->get_churned_count( $from, $to, $ids ),
 				'churn_rate' => $this->get_churn_rate( $from, $to, $ids ),

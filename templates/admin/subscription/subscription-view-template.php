@@ -112,13 +112,9 @@ if ( ! class_exists( 'DDWCSUB_Subscription_View_Template' ) ) {
 							<button type="submit" class="button"><?php esc_html_e( 'Renew now', 'devdiggers-subscriptions-for-woocommerce' ); ?></button>
 							</form>
 						<?php endif; ?>
-						<?php if ( $sub->has_status( 'active' ) ) : ?>
-							<?php $this->form_open( 'pause', 'ddwcsub-inline' ); ?>
-							<button type="submit" class="button"><?php esc_html_e( 'Pause one cycle', 'devdiggers-subscriptions-for-woocommerce' ); ?></button>
-							</form>
-						<?php elseif ( $sub->has_status( [ 'paused', 'on_hold' ] ) ) : ?>
-							<?php $this->form_open( 'resume', 'ddwcsub-inline' ); ?>
-							<button type="submit" class="button button-primary"><?php esc_html_e( 'Resume', 'devdiggers-subscriptions-for-woocommerce' ); ?></button>
+						<?php if ( $sub->has_status( [ 'paused', 'on_hold' ] ) ) : ?>
+							<?php $this->form_open( 'unhold', 'ddwcsub-inline' ); ?>
+							<button type="submit" class="button button-primary"><?php esc_html_e( 'Reactivate', 'devdiggers-subscriptions-for-woocommerce' ); ?></button>
 							</form>
 						<?php elseif ( $sub->has_status( 'pending_cancel' ) ) : ?>
 							<?php $this->form_open( 'reactivate', 'ddwcsub-inline' ); ?>
@@ -178,7 +174,8 @@ if ( ! class_exists( 'DDWCSUB_Subscription_View_Template' ) ) {
 						<div class="ddfw-fields-section">
 							<div class="ddfw-fields-section-header"><h3><?php esc_html_e( 'Customer', 'devdiggers-subscriptions-for-woocommerce' ); ?></h3><p class="description"><?php esc_html_e( 'Who pays and where orders ship. Addresses apply from the next renewal.', 'devdiggers-subscriptions-for-woocommerce' ); ?></p></div>
 							<div class="ddwcsub-customer">
-								<?php echo get_avatar( $sub->get_email(), 40 ); ?>
+								<?php // ponytail: initials, not a Gravatar image, which would send the customer's email hash to a third party. ?>
+								<span class="ddwcsub-avatar" aria-hidden="true"><?php echo esc_html( strtoupper( mb_substr( trim( $sub->get_customer_name() ) ? trim( $sub->get_customer_name() ) : $sub->get_email(), 0, 1 ) ) ); ?></span>
 								<div class="ddwcsub-customer-text">
 									<strong><?php echo esc_html( $sub->get_customer_name() ); ?></strong>
 									<a class="ddwcsub-customer-email" href="mailto:<?php echo esc_attr( $sub->get_email() ); ?>" title="<?php echo esc_attr( $sub->get_email() ); ?>"><?php echo esc_html( $sub->get_email() ); ?></a>
@@ -442,15 +439,9 @@ if ( ! class_exists( 'DDWCSUB_Subscription_View_Template' ) ) {
 				__( 'Started', 'devdiggers-subscriptions-for-woocommerce' )       => ddwcsub_format_date( $sub->get( 'start_gmt' ), true ),
 				__( 'Trial ends', 'devdiggers-subscriptions-for-woocommerce' )    => ddwcsub_format_date( $sub->get( 'trial_end_gmt' ) ),
 				__( 'Last payment', 'devdiggers-subscriptions-for-woocommerce' )  => ddwcsub_format_date( $sub->get( 'last_payment_gmt' ), true ),
-				__( 'Paused until', 'devdiggers-subscriptions-for-woocommerce' )  => ddwcsub_format_date( $sub->get( 'paused_until_gmt' ) ),
 				__( 'Ends', 'devdiggers-subscriptions-for-woocommerce' )          => ddwcsub_format_date( $sub->get( 'end_gmt' ) ),
 				__( 'Renewals paid', 'devdiggers-subscriptions-for-woocommerce' ) => (string) (int) $sub->get( 'renewal_count' ) . ( $sub->get( 'max_renewals' ) ? ' / ' . (int) $sub->get( 'max_renewals' ) : '' ),
 			];
-
-
-			if ( $sub->get_meta( '_credit' ) ) {
-				$rows[ __( 'Credit for next renewals', 'devdiggers-subscriptions-for-woocommerce' ) ] = wp_strip_all_tags( wc_price( $sub->get_meta( '_credit' ), [ 'currency' => $sub->get_currency() ] ) );
-			}
 
 			// A failed renewal waiting for its retry: that date comes before the regular next payment.
 			foreach ( ( new DDWCSUB_Renewal_Helper() )->get_open( $sub->get_id() ) as $open_renewal ) {
@@ -458,13 +449,6 @@ if ( ! class_exists( 'DDWCSUB_Subscription_View_Template' ) ) {
 					$rows[ __( 'Payment retry', 'devdiggers-subscriptions-for-woocommerce' ) ] = ddwcsub_format_date( $open_renewal['next_retry_gmt'], true );
 					break;
 				}
-			}
-
-			$offer = (array) $sub->get_meta( '_offer_discount' );
-
-			if ( ! empty( $offer['remaining'] ) ) {
-				/* translators: 1: percent, 2: renewals */
-				$rows[ __( 'Retention discount', 'devdiggers-subscriptions-for-woocommerce' ) ] = sprintf( __( '%1$s%% off the next %2$d renewals', 'devdiggers-subscriptions-for-woocommerce' ), wc_format_localized_decimal( $offer['percent'] ), (int) $offer['remaining'] );
 			}
 			?>
 			<div class="ddfw-fields-section">

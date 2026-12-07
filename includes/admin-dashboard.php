@@ -234,10 +234,6 @@ if ( ! class_exists( 'DDWCSUB_Admin_Dashboard' ) ) {
 			$list = new Admin\Subscription\DDWCSUB_Subscriptions_List_Template();
 			?>
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Subscriptions', 'devdiggers-subscriptions-for-woocommerce' ); ?></h1>
-			<span class="ddfw-upgrade-to-pro-tag-wrapper ddwcsub-locked-action">
-				<button type="button" class="page-title-action button" disabled="disabled"><?php esc_html_e( 'Add New', 'devdiggers-subscriptions-for-woocommerce' ); ?></button>
-				<?php echo wp_kses_post( ddfw_get_pro_tag() ); ?>
-			</span>
 			<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( array_map( 'rawurlencode', $list->get_export_args() ), admin_url( 'admin-post.php?action=ddwcsub_export_subscriptions' ) ), 'ddwcsub_export_subscriptions', 'ddwcsub_nonce' ) ); ?>" class="page-title-action button"><?php esc_html_e( 'Export CSV', 'devdiggers-subscriptions-for-woocommerce' ); ?></a>
 			<hr class="wp-header-end" />
 			<form method="get" class="ddwcsub-list-form">
@@ -283,7 +279,7 @@ if ( ! class_exists( 'DDWCSUB_Admin_Dashboard' ) ) {
 			$this->upgrade_card(
 				'reports.webp',
 				esc_html__( 'Know exactly how your subscription business grows', 'devdiggers-subscriptions-for-woocommerce' ),
-				esc_html__( 'The dashboard shows this month. Reports go deeper, so you can see what drives growth and what drives churn.', 'devdiggers-subscriptions-for-woocommerce' ),
+				esc_html__( 'The dashboard shows the last 30 days. Reports go deeper, so you can see what drives growth and what drives churn.', 'devdiggers-subscriptions-for-woocommerce' ),
 				[
 					esc_html__( 'MRR movement: new, expansion, contraction, churn and reactivation', 'devdiggers-subscriptions-for-woocommerce' ),
 					esc_html__( 'Cohort retention and net revenue retention', 'devdiggers-subscriptions-for-woocommerce' ),
@@ -458,7 +454,7 @@ if ( ! class_exists( 'DDWCSUB_Admin_Dashboard' ) ) {
 			}
 
 			/* translators: %s: five-star link */
-			return sprintf( esc_html__( 'If you really like our plugin, please leave us a %s rating, we\'ll really appreciate it.', 'devdiggers-subscriptions-for-woocommerce' ), \DDWCSUB_Free_Init::ddwcsub_get_review_link() );
+			return wp_kses_post( sprintf( esc_html__( 'If you really like our plugin, please leave us a %s rating, we\'ll really appreciate it.', 'devdiggers-subscriptions-for-woocommerce' ), \DDWCSUB_Free_Init::ddwcsub_get_review_link() ) );
 		}
 	}
 }

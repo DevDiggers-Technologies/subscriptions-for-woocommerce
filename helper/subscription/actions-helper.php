@@ -30,7 +30,6 @@ if ( ! class_exists( 'DDWCSUB_Actions_Helper' ) ) {
 		 */
 		public static function customer_actions() {
 			return [
-				'resume'         => '', // Customer pause is Pro; resume restarts one the store paused.
 				'address'        => 'allow_address',
 				'payment_method' => 'allow_payment_update',
 				'resubscribe'    => 'allow_resubscribe',
@@ -61,7 +60,6 @@ if ( ! class_exists( 'DDWCSUB_Actions_Helper' ) ) {
 			}
 
 			$states = [
-				'resume'         => [ 'paused' ],
 				'address'        => [ 'active', 'paused', 'past_due', 'on_hold', 'pending_cancel' ],
 				'payment_method' => [ 'active', 'paused', 'past_due', 'on_hold', 'pending_cancel' ],
 				'cancel'         => [ 'pending', 'active', 'past_due', 'on_hold', 'paused' ],
@@ -126,8 +124,6 @@ if ( ! class_exists( 'DDWCSUB_Actions_Helper' ) ) {
 			}
 
 			switch ( $action ) {
-				case 'resume':
-					return $this->resume( $subscription, $context );
 				case 'address':
 					return $this->update_address( $subscription, isset( $args['type'] ) ? $args['type'] : 'shipping', isset( $args['address'] ) ? (array) $args['address'] : [], $context );
 				case 'payment_method':
@@ -141,89 +137,6 @@ if ( ! class_exists( 'DDWCSUB_Actions_Helper' ) ) {
 			}
 
 			return new WP_Error( 'ddwcsub_unknown_action', __( 'This action is not available.', 'devdiggers-subscriptions-for-woocommerce' ) );
-		}
-
-		/**
-		 * Pause for a number of billing cycles (store admin). Renewals stop; they start again on the resume date.
-		 *
-		 * @param DDWCSUB_Subscription $subscription Subscription.
-		 * @param int                  $cycles Cycles to pause.
-		 * @param array                $context Context.
-		 * @return true|WP_Error
-		 */
-		public function pause( DDWCSUB_Subscription $subscription, $cycles, $context = [] ) {
-			$cycles = max( 1, absint( $cycles ) );
-
-			$next   = $subscription->get( 'next_payment_gmt' ) ? $subscription->get( 'next_payment_gmt' ) : ddwcsub_gmt();
-			$resume = DDWCSUB_Schedule_Helper::add( $next, $subscription->get_period(), $subscription->get_interval(), absint( $subscription->get_meta( '_anchor_day' ) ), $cycles );
-
-			ddwcsub_subscriptions()->update(
-				$subscription->get_id(),
-				[
-					'paused_until_gmt' => $resume,
-					'next_payment_gmt' => $resume,
-				]
-			);
-			// Remembered so an early resume only moves the date by the time actually spent paused.
-			$subscription->update_meta(
-				'_pause_base',
-				[
-					'next' => $next,
-					'at'   => ddwcsub_now(),
-				]
-			);
-
-			$note = sprintf(
-				/* translators: 1: cycles, 2: date */
-				_n( 'Paused for %1$d cycle. Renewals start again on %2$s.', 'Paused for %1$d cycles. Renewals start again on %2$s.', $cycles, 'devdiggers-subscriptions-for-woocommerce' ),
-				$cycles,
-				ddwcsub_format_date( $resume )
-			);
-
-			if ( ! ddwcsub_subscriptions()->transition( $subscription, 'paused', $note, $context ) ) {
-				ddwcsub_subscriptions()->update( $subscription->get_id(), [ 'next_payment_gmt' => $next ] );
-				$subscription->delete_meta( '_pause_base' );
-				return new WP_Error( 'ddwcsub_failed', __( 'The subscription could not be paused.', 'devdiggers-subscriptions-for-woocommerce' ) );
-			}
-
-			ddwcsub_send_email( 'paused', ddwcsub_get_subscription( $subscription->get_id() ) );
-
-			return true;
-		}
-
-		/**
-		 * Resume a paused subscription. The next payment keeps its date if it is still ahead, else it is due now.
-		 *
-		 * @param DDWCSUB_Subscription $subscription Subscription.
-		 * @param array                $context Context.
-		 * @return true|WP_Error
-		 */
-		public function resume( DDWCSUB_Subscription $subscription, $context = [] ) {
-			$next = ddwcsub_ts( $subscription->get( 'next_payment_gmt' ) );
-			$base = $subscription->get_meta( '_pause_base' );
-
-			// Early resume: the old date plus the paused time, never the full pause length (pause and resume must not buy free time).
-			if ( is_array( $base ) && ! empty( $base['next'] ) && ! empty( $base['at'] ) ) {
-				$earned = ddwcsub_ts( $base['next'] ) + max( 0, ddwcsub_now() - (int) $base['at'] );
-
-				if ( $next && $earned < $next ) {
-					$next = $earned;
-					ddwcsub_subscriptions()->update( $subscription->get_id(), [ 'next_payment_gmt' => ddwcsub_gmt( max( $earned, ddwcsub_now() ) ) ] );
-				}
-			}
-			$subscription->delete_meta( '_pause_base' );
-
-			if ( ! $next || $next < ddwcsub_now() ) {
-				ddwcsub_subscriptions()->update( $subscription->get_id(), [ 'next_payment_gmt' => ddwcsub_gmt() ] );
-			}
-
-			if ( ! ddwcsub_subscriptions()->transition( $subscription, 'active', __( 'Subscription resumed.', 'devdiggers-subscriptions-for-woocommerce' ), $context ) ) {
-				return new WP_Error( 'ddwcsub_failed', __( 'The subscription could not be resumed.', 'devdiggers-subscriptions-for-woocommerce' ) );
-			}
-
-			ddwcsub_send_email( 'resumed', ddwcsub_get_subscription( $subscription->get_id() ) );
-
-			return true;
 		}
 
 		/**
@@ -427,16 +340,16 @@ if ( ! class_exists( 'DDWCSUB_Actions_Helper' ) ) {
 		}
 
 		/**
-		 * Resume as the store: an On hold subscription is reactivated (its next payment brought to now if it has
-		 * passed), a Paused one resumes as usual.
+		 * Reactivate as the store: an On hold subscription (or a Paused one left by the Pro add-on) becomes active,
+		 * its next payment brought to now if it has passed.
 		 *
 		 * @param DDWCSUB_Subscription $subscription Subscription.
 		 * @param array                $context Context.
 		 * @return true|WP_Error
 		 */
-		public function resume_by_store( DDWCSUB_Subscription $subscription, $context = [] ) {
-			if ( ! $subscription->has_status( 'on_hold' ) ) {
-				return $this->resume( $subscription, $context );
+		public function reactivate_by_store( DDWCSUB_Subscription $subscription, $context = [] ) {
+			if ( ! $subscription->has_status( [ 'on_hold', 'paused' ] ) ) {
+				return new WP_Error( 'ddwcsub_wrong_status', __( 'Only an On hold subscription can be reactivated.', 'devdiggers-subscriptions-for-woocommerce' ) );
 			}
 
 			$next = ddwcsub_ts( $subscription->get( 'next_payment_gmt' ) );
@@ -445,7 +358,7 @@ if ( ! class_exists( 'DDWCSUB_Actions_Helper' ) ) {
 				ddwcsub_subscriptions()->update( $subscription->get_id(), [ 'next_payment_gmt' => ddwcsub_gmt() ] );
 			}
 
-			return ddwcsub_subscriptions()->transition( $subscription, 'active', __( 'Reactivated by the store.', 'devdiggers-subscriptions-for-woocommerce' ) ) ? true : new WP_Error( 'ddwcsub_failed', __( 'Could not reactivate.', 'devdiggers-subscriptions-for-woocommerce' ) );
+			return ddwcsub_subscriptions()->transition( $subscription, 'active', __( 'Reactivated by the store.', 'devdiggers-subscriptions-for-woocommerce' ), $context ) ? true : new WP_Error( 'ddwcsub_failed', __( 'Could not reactivate.', 'devdiggers-subscriptions-for-woocommerce' ) );
 		}
 
 		/**

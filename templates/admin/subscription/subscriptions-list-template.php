@@ -349,10 +349,6 @@ if ( ! class_exists( 'DDWCSUB_Subscriptions_List_Template' ) ) {
 					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=ddwcsub-dashboard&menu=subscriptions' ) ); ?>"><?php esc_html_e( 'Reset filters', 'devdiggers-subscriptions-for-woocommerce' ); ?></a>
 				<?php endif; ?>
 			</div>
-			<div class="alignleft actions ddfw-upgrade-to-pro-tag-wrapper ddwcsub-locked-action">
-				<select disabled="disabled" aria-label="<?php esc_attr_e( 'Bulk actions', 'devdiggers-subscriptions-for-woocommerce' ); ?>"><option><?php esc_html_e( 'Bulk actions', 'devdiggers-subscriptions-for-woocommerce' ); ?></option></select>
-				<?php echo wp_kses_post( ddfw_get_pro_tag() ); ?>
-			</div>
 			<?php
 		}
 

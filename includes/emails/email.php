@@ -105,14 +105,12 @@ if ( ! class_exists( 'DDWCSUB_Email' ) ) {
 					'payment_failed'          => [ __( 'Payment failed', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent when a renewal payment fails, with a link to update the card or pay now.', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Action needed: your {site_title} payment did not go through', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your payment did not go through', 'devdiggers-subscriptions-for-woocommerce' ), false ],
 					'payment_action_required' => [ __( 'Payment needs authentication', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent when the bank asks the customer to confirm a renewal (3-D Secure, RBI e-mandate limit).', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Please confirm your {site_title} subscription payment', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Please confirm your payment', 'devdiggers-subscriptions-for-woocommerce' ), false ],
 					'renewal_invoice'         => [ __( 'Renewal invoice', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent when a renewal is paid by link (manual renewals and payment methods without automatic charging).', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your {site_title} subscription renewal is ready to pay', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your renewal is ready to pay', 'devdiggers-subscriptions-for-woocommerce' ), false ],
-					'paused'                  => [ __( 'Subscription paused', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent when a subscription is paused.', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your {site_title} subscription is paused', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your subscription is paused', 'devdiggers-subscriptions-for-woocommerce' ), false ],
-					'resumed'                 => [ __( 'Subscription resumed', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent when a paused subscription starts again.', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your {site_title} subscription is active again', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Welcome back', 'devdiggers-subscriptions-for-woocommerce' ), false ],
 					'cancelled'               => [ __( 'Cancellation confirmed', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent right after a cancellation, with the date and time it was received and when the subscription ends (durable-medium confirmation).', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your cancellation of {site_title} subscription {subscription_number} is confirmed', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Cancellation confirmed', 'devdiggers-subscriptions-for-woocommerce' ), false ],
 					'expired'                 => [ __( 'Subscription ended', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent when a fixed-length plan has run its course.', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your {site_title} subscription {subscription_number} has ended', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your subscription has ended', 'devdiggers-subscriptions-for-woocommerce' ), false ],
 					'withdrawal_confirmation' => [ __( 'Withdrawal received', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent when a customer withdraws from the contract online: the statement, its date and time (EU Directive 2023/2673).', 'devdiggers-subscriptions-for-woocommerce' ), __( '{site_title} received your withdrawal', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Withdrawal received', 'devdiggers-subscriptions-for-woocommerce' ), false ],
 					'price_change'            => [ __( 'Price change notice', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent when the store changes a subscriber\'s price, ahead of the date it applies, with how to cancel.', 'devdiggers-subscriptions-for-woocommerce' ), __( 'A change to your {site_title} subscription price', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your subscription price is changing', 'devdiggers-subscriptions-for-woocommerce' ), false ],
 					'contract_reminder'       => [ __( 'Subscription terms reminder', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Periodic reminder of what the customer pays, how often, and how to cancel (California annual notice, UK reminder notices).', 'devdiggers-subscriptions-for-woocommerce' ), __( 'A reminder about your {site_title} subscription', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Your subscription at a glance', 'devdiggers-subscriptions-for-woocommerce' ), false ],
-					'out_of_stock'            => [ __( 'Renewal skipped: out of stock', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent when a renewal is skipped or the subscription paused because a product is out of stock.', 'devdiggers-subscriptions-for-woocommerce' ), __( 'About your next {site_title} delivery', 'devdiggers-subscriptions-for-woocommerce' ), __( 'A product is out of stock', 'devdiggers-subscriptions-for-woocommerce' ), false ],
+					'out_of_stock'            => [ __( 'Renewal skipped: out of stock', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent when a renewal is skipped because a product is out of stock.', 'devdiggers-subscriptions-for-woocommerce' ), __( 'About your next {site_title} delivery', 'devdiggers-subscriptions-for-woocommerce' ), __( 'A product is out of stock', 'devdiggers-subscriptions-for-woocommerce' ), false ],
 					'admin_new_subscription'  => [ __( 'New subscription (admin)', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent to the store when a subscription starts.', 'devdiggers-subscriptions-for-woocommerce' ), __( '[{site_title}] New subscription {subscription_number}', 'devdiggers-subscriptions-for-woocommerce' ), __( 'New subscription', 'devdiggers-subscriptions-for-woocommerce' ), true ],
 					'admin_cancelled'         => [ __( 'Subscription canceled (admin)', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent to the store when a customer cancels or withdraws, with the reason.', 'devdiggers-subscriptions-for-woocommerce' ), __( '[{site_title}] Subscription {subscription_number} canceled', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Subscription canceled', 'devdiggers-subscriptions-for-woocommerce' ), true ],
 					'admin_payment_failed'    => [ __( 'Renewal failed (admin)', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Sent to the store on the first failed attempt of a renewal.', 'devdiggers-subscriptions-for-woocommerce' ), __( '[{site_title}] Renewal payment failed for {subscription_number}', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Renewal payment failed', 'devdiggers-subscriptions-for-woocommerce' ), true ],
@@ -355,24 +353,6 @@ if ( ! class_exists( 'DDWCSUB_Email' ) ) {
 					$this->footer_note = $cancel_text;
 					$this->footer_link = $manage;
 					break;
-				case 'paused':
-					$this->intro = $subscription->get( 'paused_until_gmt' )
-						/* translators: %s: date */
-						? sprintf( __( 'Your subscription is paused. Nothing will be charged or shipped until %s, when it starts again on its own. You can resume earlier at any time.', 'devdiggers-subscriptions-for-woocommerce' ), ddwcsub_format_date( $subscription->get( 'paused_until_gmt' ) ) )
-						: __( 'Your subscription is paused. Nothing will be charged or shipped until you resume it.', 'devdiggers-subscriptions-for-woocommerce' );
-
-					unset( $this->rows[ __( 'Next payment', 'devdiggers-subscriptions-for-woocommerce' ) ] );
-
-					if ( $subscription->get( 'paused_until_gmt' ) ) {
-						$this->rows[ __( 'Resumes on', 'devdiggers-subscriptions-for-woocommerce' ) ] = esc_html( ddwcsub_format_date( $subscription->get( 'paused_until_gmt' ) ) );
-					}
-
-					$this->buttons[] = [ $manage, __( 'Manage subscription', 'devdiggers-subscriptions-for-woocommerce' ), true ];
-					break;
-				case 'resumed':
-					$this->intro     = __( 'Your subscription is active again.', 'devdiggers-subscriptions-for-woocommerce' );
-					$this->buttons[] = [ $manage, __( 'Manage subscription', 'devdiggers-subscriptions-for-woocommerce' ), true ];
-					break;
 				case 'cancelled':
 					$end         = ! empty( $args['end'] ) ? $args['end'] : '';
 					$this->intro = $end && ddwcsub_ts( $end ) > ddwcsub_now()
@@ -430,7 +410,7 @@ if ( ! class_exists( 'DDWCSUB_Email' ) ) {
 					$this->buttons[]   = [ $manage, __( 'Manage or cancel', 'devdiggers-subscriptions-for-woocommerce' ), true ];
 					break;
 				case 'out_of_stock':
-					$this->intro     = $subscription->has_status( 'paused' ) ? __( 'A product in your subscription is out of stock, so we paused it. It starts again on its own when you resume it. Nothing was charged.', 'devdiggers-subscriptions-for-woocommerce' ) : __( 'A product in your subscription is out of stock, so we skipped this delivery. Nothing was charged.', 'devdiggers-subscriptions-for-woocommerce' );
+					$this->intro     = __( 'A product in your subscription is out of stock, so we skipped this delivery. Nothing was charged.', 'devdiggers-subscriptions-for-woocommerce' );
 					$this->buttons[] = [ $manage, __( 'Manage subscription', 'devdiggers-subscriptions-for-woocommerce' ), true ];
 					break;
 				default:
@@ -590,8 +570,6 @@ if ( ! class_exists( 'DDWCSUB_Email' ) ) {
 			if ( ! $subscription ) {
 				// The newest subscription in the state this email is about, so the sample reads like the real thing.
 				$fits = [
-					'paused'                  => [ 'paused' ],
-					'resumed'                 => [ 'active' ],
 					'payment_failed'          => [ 'past_due', 'on_hold' ],
 					'admin_payment_failed'    => [ 'past_due', 'on_hold' ],
 					'cancelled'               => [ 'pending_cancel', 'cancelled' ],
@@ -600,7 +578,7 @@ if ( ! class_exists( 'DDWCSUB_Email' ) ) {
 					'withdrawal_confirmation' => [ 'cancelled' ],
 				];
 
-				$passes = [ isset( $fits[ $this->type ] ) ? $fits[ $this->type ] : [ 'active' ], [ 'active', 'paused', 'past_due', 'pending_cancel', 'cancelled' ] ];
+				$passes = [ isset( $fits[ $this->type ] ) ? $fits[ $this->type ] : [ 'active' ], [ 'active', 'past_due', 'pending_cancel', 'cancelled' ] ];
 
 				foreach ( $passes as $pass => $statuses ) {
 					foreach ( ddwcsub_subscriptions()->query(
@@ -707,8 +685,6 @@ if ( ! class_exists( __NAMESPACE__ . '\\DDWCSUB_Email_renewal_receipt', false ) 
 if ( ! class_exists( __NAMESPACE__ . '\\DDWCSUB_Email_payment_failed', false ) ) { class DDWCSUB_Email_payment_failed extends DDWCSUB_Email { public function __construct( $type = 'payment_failed' ) { parent::__construct( $type ); } } } // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
 if ( ! class_exists( __NAMESPACE__ . '\\DDWCSUB_Email_payment_action_required', false ) ) { class DDWCSUB_Email_payment_action_required extends DDWCSUB_Email { public function __construct( $type = 'payment_action_required' ) { parent::__construct( $type ); } } } // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
 if ( ! class_exists( __NAMESPACE__ . '\\DDWCSUB_Email_renewal_invoice', false ) ) { class DDWCSUB_Email_renewal_invoice extends DDWCSUB_Email { public function __construct( $type = 'renewal_invoice' ) { parent::__construct( $type ); } } } // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
-if ( ! class_exists( __NAMESPACE__ . '\\DDWCSUB_Email_paused', false ) ) { class DDWCSUB_Email_paused extends DDWCSUB_Email { public function __construct( $type = 'paused' ) { parent::__construct( $type ); } } } // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
-if ( ! class_exists( __NAMESPACE__ . '\\DDWCSUB_Email_resumed', false ) ) { class DDWCSUB_Email_resumed extends DDWCSUB_Email { public function __construct( $type = 'resumed' ) { parent::__construct( $type ); } } } // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
 if ( ! class_exists( __NAMESPACE__ . '\\DDWCSUB_Email_cancelled', false ) ) { class DDWCSUB_Email_cancelled extends DDWCSUB_Email { public function __construct( $type = 'cancelled' ) { parent::__construct( $type ); } } } // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
 if ( ! class_exists( __NAMESPACE__ . '\\DDWCSUB_Email_expired', false ) ) { class DDWCSUB_Email_expired extends DDWCSUB_Email { public function __construct( $type = 'expired' ) { parent::__construct( $type ); } } } // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
 if ( ! class_exists( __NAMESPACE__ . '\\DDWCSUB_Email_withdrawal_confirmation', false ) ) { class DDWCSUB_Email_withdrawal_confirmation extends DDWCSUB_Email { public function __construct( $type = 'withdrawal_confirmation' ) { parent::__construct( $type ); } } } // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound

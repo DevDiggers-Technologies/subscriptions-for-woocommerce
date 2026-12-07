@@ -122,7 +122,7 @@ if ( ! class_exists( 'DDWCSUB_MRR_Helper' ) ) {
 		}
 
 		/**
-		 * Why MRR went to 0 after a status change: the customer's cancel reason, or payment_failed, paused, expired.
+		 * Why MRR went to 0 after a status change: the customer's cancel reason, or payment_failed, expired.
 		 *
 		 * @param string $from Old status.
 		 * @param string $to New status.
@@ -130,10 +130,6 @@ if ( ! class_exists( 'DDWCSUB_MRR_Helper' ) ) {
 		 * @return string
 		 */
 		public static function churn_reason( $from, $to, $reason ) {
-			if ( 'paused' === $to ) {
-				return 'paused';
-			}
-
 			if ( 'payment_failed' === $reason || ( 'past_due' === $from && ! in_array( $to, self::PAYING, true ) ) || 'on_hold' === $to ) {
 				return 'payment_failed';
 			}
