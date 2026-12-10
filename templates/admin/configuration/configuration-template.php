@@ -453,14 +453,14 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 					[
 						'header' => [
 							'heading'     => __( 'Failed payments', 'devdiggers-subscriptions-for-woocommerce' ),
-							'description' => __( 'Soft declines (insufficient funds, network) are retried once, three days after the payment failed; hard declines (stolen or closed card) are never retried; payments that need authentication get a pay link. The customer is emailed each time with a link to update the card in My Account.', 'devdiggers-subscriptions-for-woocommerce' ),
+							'description' => __( 'A failed renewal is not charged again automatically. The customer is emailed a link to update the card in My Account or pay the renewal order; a new card is charged right away. Payments that need authentication get a pay link.', 'devdiggers-subscriptions-for-woocommerce' ),
 						],
 						'fields' => [
 							self::number( 'grace_days', __( 'Grace period', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Days the subscription stays usable while a renewal is unpaid (Visa asks for at least 7 days to pay another way).', 'devdiggers-subscriptions-for-woocommerce' ), $c, 0, 60 ),
 							self::select(
 								'after_dunning',
 								__( 'When it stays unpaid', 'devdiggers-subscriptions-for-woocommerce' ),
-								__( 'After every retry and the grace period. On hold: paying the renewal order later reactivates it.', 'devdiggers-subscriptions-for-woocommerce' ),
+								__( 'After the grace period. On hold: paying the renewal order later reactivates it.', 'devdiggers-subscriptions-for-woocommerce' ),
 								[
 									'on_hold' => __( 'Put the subscription on hold', 'devdiggers-subscriptions-for-woocommerce' ),
 									'cancel'  => __( 'Cancel the subscription', 'devdiggers-subscriptions-for-woocommerce' ),
@@ -475,7 +475,7 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 						esc_html__( 'Recover more failed payments', 'devdiggers-subscriptions-for-woocommerce' ),
 						esc_html__( 'A separate Pro plugin adds a smarter dunning engine on top of this one.', 'devdiggers-subscriptions-for-woocommerce' ),
 						[
-							esc_html__( 'Your own retry schedule, such as 1, 3, 5 and 7 days', 'devdiggers-subscriptions-for-woocommerce' ),
+							esc_html__( 'Automatic payment retries on your own schedule, such as 1, 3, 5 and 7 days', 'devdiggers-subscriptions-for-woocommerce' ),
 							esc_html__( 'Card expiry warnings before the next renewal', 'devdiggers-subscriptions-for-woocommerce' ),
 							esc_html__( 'Recovered revenue on the dashboard', 'devdiggers-subscriptions-for-woocommerce' ),
 						]
@@ -623,11 +623,11 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 								<td><?php echo esc_html( isset( $row['name'] ) ? $row['name'] : '' ); ?></td>
 								<td><a href="mailto:<?php echo esc_attr( isset( $row['email'] ) ? $row['email'] : '' ); ?>"><?php echo esc_html( isset( $row['email'] ) ? $row['email'] : '' ); ?></a></td>
 								<td>
-									<?php if ( ! empty( $row['held'] ) ) : ?>
-										<?php foreach ( (array) $row['held'] as $held_id ) : ?>
+									<?php if ( ! empty( $row['sent'] ) ) : ?>
+										<?php foreach ( (array) $row['sent'] as $held_id ) : ?>
 											<a href="<?php echo esc_url( admin_url( 'admin.php?page=ddwcsub-dashboard&menu=subscriptions&subscription-id=' . absint( $held_id ) ) ); ?>"><?php echo esc_html( ddwcsub_number( $held_id ) ); ?></a>
 										<?php endforeach; ?>
-										<br /><span class="description"><?php esc_html_e( 'Payment is open: cancel it yourself if the request is genuine.', 'devdiggers-subscriptions-for-woocommerce' ); ?></span>
+										<br /><span class="description"><?php esc_html_e( 'Confirmation link emailed to the subscription address. Until it is confirmed, nothing changes.', 'devdiggers-subscriptions-for-woocommerce' ); ?></span>
 									<?php else : ?>
 										<?php echo ! empty( $row['number'] ) ? esc_html( ddwcsub_number( $row['number'] ) ) : '–'; ?>
 									<?php endif; ?>
@@ -691,31 +691,26 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 									</td>
 								</tr>
 							<?php endforeach; ?>
-							<?php
-							$pro_emails = [
-								[ __( 'Card expiring', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Asks for a new card before the saved one expires, so the renewal does not fail.', 'devdiggers-subscriptions-for-woocommerce' ), false ],
-								[ __( 'Delivery skipped', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Confirms a skipped delivery and the new date.', 'devdiggers-subscriptions-for-woocommerce' ), false ],
-								[ __( 'Passwordless sign-in link', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Lets customers manage subscriptions without a password.', 'devdiggers-subscriptions-for-woocommerce' ), false ],
-								[ __( 'Win-back', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Invites canceled customers back, with a personal coupon.', 'devdiggers-subscriptions-for-woocommerce' ), false ],
-								[ __( 'Gift received', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Tells the recipient of a gift subscription what is coming.', 'devdiggers-subscriptions-for-woocommerce' ), false ],
-								[ __( 'Weekly summary', 'devdiggers-subscriptions-for-woocommerce' ), __( 'MRR, new subscribers, churn and failed payments of the past week.', 'devdiggers-subscriptions-for-woocommerce' ), true ],
-							];
-							?>
-							<?php foreach ( $pro_emails as $pro_email ) : ?>
-								<tr class="ddwcsub-locked-row">
-									<td>
-										<strong><?php echo esc_html( $pro_email[0] ); ?></strong>
-										<?php echo wp_kses_post( ddfw_get_pro_tag() ); ?>
-										<span class="ddwcsub-list-meta"><?php echo esc_html( $pro_email[1] ); ?></span>
-									</td>
-									<td><?php echo $pro_email[2] ? esc_html__( 'Store', 'devdiggers-subscriptions-for-woocommerce' ) : esc_html__( 'Customer', 'devdiggers-subscriptions-for-woocommerce' ); ?></td>
-									<td class="ddwcsub-col-center">&ndash;</td>
-									<td class="ddwcsub-col-actions"><a class="button button-small" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( ddwcsub_get_pro_url() ); ?>"><?php esc_html_e( 'Upgrade to Pro', 'devdiggers-subscriptions-for-woocommerce' ); ?></a></td>
-								</tr>
-							<?php endforeach; ?>
 						</tbody>
 					</table>
 				</div>
+				<?php
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the framework helper.
+				echo ddfw_kses_form_html(
+					ddwcsub_get_upgrade_card(
+						'',
+						[
+							'heading'       => esc_html__( 'More emails with Pro', 'devdiggers-subscriptions-for-woocommerce' ),
+							'description'   => esc_html__( 'A separate Pro plugin adds these emails.', 'devdiggers-subscriptions-for-woocommerce' ),
+							'list_features' => [
+								esc_html__( 'Card expiring: asks for a new card before the saved one expires', 'devdiggers-subscriptions-for-woocommerce' ),
+								esc_html__( 'Delivery skipped, gift received and win-back emails', 'devdiggers-subscriptions-for-woocommerce' ),
+								esc_html__( 'Passwordless sign-in link and a weekly summary for the store', 'devdiggers-subscriptions-for-woocommerce' ),
+							],
+						]
+					)
+				);
+				?>
 			</div>
 			<?php
 		}

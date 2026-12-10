@@ -13,7 +13,7 @@ Stable tag: 1.0.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Sell WooCommerce subscriptions & subscribe & save products. Stripe and PayPal recurring payments, free trials, payment retry and self-service cancel.
+Sell WooCommerce subscriptions & subscribe & save products. Stripe and PayPal recurring payments, free trials, dunning emails and self-service cancel.
 
 == Description ==
 
@@ -70,12 +70,12 @@ Renewals are charged automatically through the official WooCommerce Stripe gatew
 
 = Failed payment recovery =
 
-Cards expire and banks decline. When a renewal fails, the plugin tells the customer, keeps the subscription in a grace period and tries again.
+Cards expire and banks decline. When a renewal fails, the plugin tells the customer, and keeps the subscription in a grace period while they fix it.
 
-* One automatic retry 3 days after a failed renewal
-* Payment failed email with a link to update the card
+* Payment failed email with a link to update the card or pay now
+* A new card is charged right away, no waiting
 * Payment needs authentication email when the bank asks the customer to confirm
-* After the last try, put the subscription on hold or cancel it
+* After the grace period, put the subscription on hold or cancel it
 
 = Customer self-service in My Account =
 
@@ -126,7 +126,7 @@ The dashboard shows how your subscription business is doing without exporting an
 
 = Free vs Pro =
 
-The free version covers everything a store needs to sell subscriptions and keep them renewing: a subscription plan on every product and variation, Stripe and PayPal recurring payments, failed payment retry, address, card and cancel in My Account, legal cancellation tools and a 30-day dashboard. **[DevDiggers Subscriptions for WooCommerce Pro](https://devdiggers.com/product/woocommerce-subscriptions-plugin/)** is for stores that want customers to stay longer and spend more per subscription.
+The free version covers everything a store needs to sell subscriptions and keep them renewing: a subscription plan on every product and variation, Stripe and PayPal recurring payments, failed payment emails, address, card and cancel in My Account, legal cancellation tools and a 30-day dashboard. **[DevDiggers Subscriptions for WooCommerce Pro](https://devdiggers.com/product/woocommerce-subscriptions-plugin/)** is for stores that want customers to stay longer and spend more per subscription.
 
 === More plan options (Pro) ===
 
@@ -150,7 +150,7 @@ The free version covers everything a store needs to sell subscriptions and keep 
 * Save offers in the cancel flow: discount, pause or skip instead of cancelling
 * Retention rules and A/B tests
 * Win-back emails after a cancellation
-* Smart retry schedules and card expiring emails
+* Automatic payment retry schedules and card expiring emails
 
 === Reports and tools (Pro) ===
 
@@ -266,7 +266,7 @@ Yes. Customers can cancel from My Account at any time, at the end of the paid pe
 
 = What happens when a renewal payment fails? =
 
-The customer gets an email with a link to update their card, and the plugin tries the charge again 3 days later. If that also fails, the subscription goes on hold or is cancelled, whichever you chose.
+The customer gets an email with a link to update their card or pay the renewal now. The free version does not charge the card again on its own: a new card is charged as soon as the customer adds it. If the renewal is still unpaid when the grace period ends, the subscription goes on hold or is cancelled, whichever you chose. Automatic retries come with Pro.
 
 = Does it work with the WooCommerce block checkout? =
 

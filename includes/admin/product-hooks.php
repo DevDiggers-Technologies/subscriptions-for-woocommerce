@@ -297,8 +297,6 @@ if ( ! class_exists( 'DDWCSUB_Product_Hooks' ) ) {
 				]
 			);
 
-			echo '<p class="form-field description">' . wp_kses_post( ddfw_get_pro_tag() ) . ' ' . esc_html__( 'Discount only the next few renewals, for example 50% off the first 3 months, with Pro.', 'devdiggers-subscriptions-for-woocommerce' ) . '</p>';
-
 			echo '</div>';
 		}
 

@@ -477,6 +477,18 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 		}
 
 		/**
+		 * Register the endpoint with WooCommerce, which then titles it through woocommerce_endpoint_{$endpoint}_title.
+		 *
+		 * @param array $vars WooCommerce query vars.
+		 * @return array
+		 */
+		public function ddwcsub_wc_query_vars( $vars ) {
+			$endpoint          = $this->ddwcsub_configuration['my_account_endpoint'];
+			$vars[ $endpoint ] = $endpoint;
+			return $vars;
+		}
+
+		/**
 		 * Menu item before Log out.
 		 *
 		 * @param array $items Items.
@@ -497,26 +509,21 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 		}
 
 		/**
-		 * Endpoint title.
+		 * Title of our My Account endpoint (WooCommerce calls this only on that endpoint).
 		 *
-		 * @param string $title Title.
 		 * @return string
 		 */
-		public function ddwcsub_endpoint_title( $title ) {
+		public function ddwcsub_endpoint_title() {
 			global $wp;
 
 			$endpoint = $this->ddwcsub_configuration['my_account_endpoint'];
+			$id       = isset( $wp->query_vars[ $endpoint ] ) ? absint( $wp->query_vars[ $endpoint ] ) : 0;
 
-			if ( isset( $wp->query_vars[ $endpoint ] ) && in_the_loop() && is_account_page() ) {
-				$id    = absint( $wp->query_vars[ $endpoint ] );
-				$title = $id ? sprintf(
-					/* translators: %s: subscription number */
-					esc_html__( 'Subscription %s', 'devdiggers-subscriptions-for-woocommerce' ),
-					esc_html( ddwcsub_number( $id ) )
-				) : esc_html( $this->ddwcsub_configuration['my_account_endpoint_title'] );
-			}
-
-			return $title;
+			return $id ? sprintf(
+				/* translators: %s: subscription number */
+				esc_html__( 'Subscription %s', 'devdiggers-subscriptions-for-woocommerce' ),
+				esc_html( ddwcsub_number( $id ) )
+			) : esc_html( $this->ddwcsub_configuration['my_account_endpoint_title'] );
 		}
 
 		/**
@@ -679,21 +686,35 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 		 * @return void
 		 */
 		public function ddwcsub_handle_post() {
-			if ( empty( $_POST['ddwcsub_do'] ) || 'POST' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Routing only; each branch verifies its nonce.
+			// Only our forms: nothing is read from them before their nonce is checked below.
+			if ( ! isset( $_POST['ddwcsub_do'], $_POST['ddwcsub_nonce'] ) || 'POST' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- isset() only.
 				return;
 			}
 
-			$do = sanitize_key( wp_unslash( $_POST['ddwcsub_do'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Routing only; each branch verifies its nonce.
+			$nonce = sanitize_text_field( wp_unslash( $_POST['ddwcsub_nonce'] ) );
+			$id    = isset( $_POST['ddwcsub_subscription'] ) ? absint( $_POST['ddwcsub_subscription'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Part of the nonce action, verified on the next line.
 
-			if ( 'cancel_contract' === $do ) {
-				$this->handle_cancel_contract();
+			// The public cancellation page signs its forms with one action, My Account forms with one per subscription.
+			$cancel_page = (bool) wp_verify_nonce( $nonce, 'ddwcsub_cancel_contract' );
+			$account     = $id && wp_verify_nonce( $nonce, 'ddwcsub_do_' . $id );
+
+			if ( ! $cancel_page && ! $account ) {
+				$back = wp_get_referer();
+				$this->redirect( $back ? $back : ddwcsub_account_url(), __( 'The page expired. Please try again.', 'devdiggers-subscriptions-for-woocommerce' ), true );
+			}
+
+			$do = sanitize_key( wp_unslash( $_POST['ddwcsub_do'] ) );
+
+			if ( $cancel_page ) {
+				if ( 'cancel_contract' === $do ) {
+					$this->handle_cancel_contract();
+				}
 				return;
 			}
 
-			$id           = isset( $_POST['ddwcsub_subscription'] ) ? absint( $_POST['ddwcsub_subscription'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified next.
 			$subscription = ddwcsub_get_subscription( $id );
 
-			if ( ! $subscription || ! isset( $_POST['ddwcsub_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ddwcsub_nonce'] ) ), 'ddwcsub_do_' . $id ) ) {
+			if ( ! $subscription ) {
 				$this->redirect( ddwcsub_account_url(), __( 'The page expired. Please try again.', 'devdiggers-subscriptions-for-woocommerce' ), true );
 			}
 
@@ -891,13 +912,26 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 
 			$data = $key ? get_transient( 'ddwcsub_cc_' . $key ) : false;
 
+			// The confirmation link emailed to the subscription's address: its secret key is the proof (no nonce in an
+			// email). Opening it only shows a button, so mail scanners that follow links cannot cancel anything.
+			if ( isset( $_GET['ddwcsub-cc-link'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Emailed key link.
+				$link_key = sanitize_key( wp_unslash( $_GET['ddwcsub-cc-link'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Emailed key link.
+				$link     = get_transient( 'ddwcsub_ccl_' . $link_key );
+
+				if ( is_array( $link ) ) {
+					$step = 'link';
+					$key  = $link_key;
+					$data = $link;
+				}
+			}
+
 			echo '<div class="ddwcsub-ui ddwcsub-cancel-contract">';
 			$this->ddwcsub_print_message();
 
 			self::template(
 				'cancel-contract',
 				[
-					'step'   => in_array( $step, [ 'confirm', 'done' ], true ) && is_array( $data ) ? $step : '',
+					'step'   => in_array( $step, [ 'confirm', 'done', 'link' ], true ) && is_array( $data ) ? $step : '',
 					'data'   => is_array( $data ) ? $data : [],
 					'key'    => $key,
 					'config' => $this->ddwcsub_configuration,
@@ -1005,6 +1039,26 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 				exit;
 			}
 
+			if ( 'confirm_link' === $step ) {
+				$key  = isset( $_POST['ddwcsub_key'] ) ? sanitize_key( wp_unslash( $_POST['ddwcsub_key'] ) ) : '';
+				$link = $key ? get_transient( 'ddwcsub_ccl_' . $key ) : false;
+
+				if ( ! is_array( $link ) ) {
+					$this->redirect( $url, __( 'This link has expired or was already used. Please send your cancellation again.', 'devdiggers-subscriptions-for-woocommerce' ), true );
+				}
+
+				delete_transient( 'ddwcsub_ccl_' . $key );
+				$subscription = ddwcsub_get_subscription( $link['id'] );
+
+				// The link proves access to the subscription's own email address, so it ends it like its owner would.
+				if ( ! $subscription || ! hash_equals( strtolower( $subscription->get_email() ), strtolower( $link['email'] ) ) || ! $this->cancel_verified( $subscription, $link ) ) {
+					$this->redirect( $url, __( 'This subscription can no longer be canceled here. Please contact us.', 'devdiggers-subscriptions-for-woocommerce' ), true );
+				}
+
+				/* translators: %s: subscription number */
+				$this->redirect( $url, sprintf( __( 'Subscription %s is canceled. We sent a confirmation with the end date to its email address.', 'devdiggers-subscriptions-for-woocommerce' ), ddwcsub_number( $subscription->get_id() ) ) );
+			}
+
 			$this->redirect( $url, __( 'The page expired. Please try again.', 'devdiggers-subscriptions-for-woocommerce' ), true );
 		}
 
@@ -1033,72 +1087,120 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 			}
 
 			$done = [];
-			$held = [];
+			$sent = [];
 
 			foreach ( $ids as $id ) {
 				$subscription = ddwcsub_get_subscription( $id );
 
-				/*
-				 * Anyone can send the notice without signing in (§312k BGB), so only the signed-in owner ends a
-				 * subscription at once. Everyone else's notice ends it at the period end: the confirmation goes to the
-				 * subscription's email address and the real customer can undo it there. Extraordinary notices stay in
-				 * the log for the store to review.
-				 */
-				$owner = $subscription && is_user_logged_in() && $subscription->is_owned_by( get_current_user_id() );
-
-				// Ending at once cannot be undone, so it needs the signed-in owner.
-				$verified = $owner;
-
-				// Ending at the period end (undoable) only exists for active and paused ones: anyone else's notice on an
-				// unpaid or pending subscription would end it for good, so the store reviews those.
-				if ( $subscription && ! $owner && ! $subscription->has_status( [ 'active', 'paused' ] ) ) {
-					$held[] = $id;
+				if ( ! $subscription ) {
 					continue;
 				}
 
-				$result = ddwcsub_actions()->cancel(
-					$subscription,
-					'extraordinary' === $data['type'] && $verified ? 'now' : 'end',
-					'cancel_page',
+				// The signed-in owner proved who they are: cancel now.
+				if ( is_user_logged_in() && $subscription->is_owned_by( get_current_user_id() ) ) {
+					if ( $this->cancel_verified( $subscription, $data ) ) {
+						$done[] = $id;
+					}
+					continue;
+				}
+
+				/*
+				 * Anyone can send the notice without signing in (§312k BGB), but an email address alone proves nothing.
+				 * The subscription's own email address gets a one-time confirmation link instead; nothing changes until
+				 * it is opened and confirmed. One link per subscription per hour, so the form cannot flood an inbox.
+				 */
+				if ( get_transient( 'ddwcsub_ccl_sent_' . $id ) ) {
+					$sent[] = $id;
+					continue;
+				}
+
+				$link_key = strtolower( wp_generate_password( 32, false, false ) );
+
+				set_transient(
+					'ddwcsub_ccl_' . $link_key,
 					[
-						'channel'     => 'cancel_page',
-						'as_customer' => false,
-						// A notice during the minimum term takes effect when the term ends; only a for-good-cause notice by the owner ends it at once.
-						'min_term'    => ! ( 'extraordinary' === $data['type'] && $verified ),
+						'id'     => $id,
+						'email'  => $subscription->get_email(),
+						'name'   => $data['name'],
+						'type'   => $data['type'],
+						'reason' => $data['reason'],
+					],
+					7 * DAY_IN_SECONDS
+				);
+				set_transient( 'ddwcsub_ccl_sent_' . $id, 1, HOUR_IN_SECONDS );
+
+				ddwcsub_send_email(
+					'cancel_request',
+					$subscription,
+					[
+						'confirm_url' => add_query_arg( 'ddwcsub-cc-link', $link_key, ddwcsub_cancel_page_url() ),
+						'received'    => ddwcsub_gmt(),
 					]
 				);
-
-				if ( true === $result ) {
-					ddwcsub_log(
-						$id,
-						'cancel_flow',
-						__( 'Canceled on the cancellation page.', 'devdiggers-subscriptions-for-woocommerce' ),
-						[
-							'data' => [
-								'event'  => 'cancel_page',
-								'type'   => $data['type'],
-								'reason' => $data['reason'],
-								'name'   => $data['name'],
-							],
-						]
-					);
-					$done[] = $id;
-				}
+				ddwcsub_log( $id, 'cancel_flow', __( 'Cancellation requested on the cancellation page. A confirmation link was emailed to the subscription\'s email address.', 'devdiggers-subscriptions-for-woocommerce' ) );
+				$sent[] = $id;
 			}
 
-			if ( ! $done || $held ) {
+			// Every notice that did not end a subscription at once stays on record for the store.
+			if ( ! $done || $sent ) {
 				$unmatched   = (array) get_option( 'ddwcsub_unmatched_cancellations', [] );
 				$unmatched[] = array_merge(
 					$data,
 					[
 						'received' => ddwcsub_gmt(),
-						'held'     => $held,
+						'sent'     => $sent,
 					]
 				);
 				update_option( 'ddwcsub_unmatched_cancellations', array_slice( $unmatched, -200 ), false );
 			}
 
 			return $done;
+		}
+
+		/**
+		 * Cancel for someone who proved they own the subscription (signed in, or opened the emailed link).
+		 *
+		 * @param DDWCSUB_Subscription $subscription Subscription.
+		 * @param array                $notice Notice: type, reason, name.
+		 * @return bool
+		 */
+		protected function cancel_verified( DDWCSUB_Subscription $subscription, $notice ) {
+			if ( ! $subscription->has_status( [ 'pending', 'active', 'past_due', 'on_hold', 'paused' ] ) ) {
+				return false;
+			}
+
+			$now    = 'extraordinary' === $notice['type'];
+			$result = ddwcsub_actions()->cancel(
+				$subscription,
+				$now ? 'now' : 'end',
+				'cancel_page',
+				[
+					'channel'     => 'cancel_page',
+					'as_customer' => false,
+					// A notice during the minimum term takes effect when the term ends; only a for-good-cause notice ends it at once.
+					'min_term'    => ! $now,
+				]
+			);
+
+			if ( true !== $result ) {
+				return false;
+			}
+
+			ddwcsub_log(
+				$subscription->get_id(),
+				'cancel_flow',
+				__( 'Canceled on the cancellation page.', 'devdiggers-subscriptions-for-woocommerce' ),
+				[
+					'data' => [
+						'event'  => 'cancel_page',
+						'type'   => $notice['type'],
+						'reason' => $notice['reason'],
+						'name'   => $notice['name'],
+					],
+				]
+			);
+
+			return true;
 		}
 
 		/*

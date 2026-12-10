@@ -145,10 +145,6 @@ if ( ! class_exists( 'DDWCSUB_Subscription_View_Template' ) ) {
 											<?php endif; ?>
 											<br /><span class="ddwcsub-list-meta">
 												<?php echo esc_html( trim( ddwcsub_decline_label( $renewal['decline_code'] ) . ' · ' . sprintf( /* translators: %d: attempts */ _n( '%d attempt', '%d attempts', (int) $renewal['attempts'], 'devdiggers-subscriptions-for-woocommerce' ), (int) $renewal['attempts'] ), ' ·' ) ); ?>
-												<?php if ( $renewal['next_retry_gmt'] ) : ?>
-													<?php /* translators: %s: date */ ?>
-													· <?php echo esc_html( sprintf( __( 'retry %s', 'devdiggers-subscriptions-for-woocommerce' ), ddwcsub_format_date( $renewal['next_retry_gmt'], true ) ) ); ?>
-												<?php endif; ?>
 											</span>
 										</p>
 										<?php if ( 'review' === $renewal['status'] ) : ?>
@@ -376,17 +372,6 @@ if ( ! class_exists( 'DDWCSUB_Subscription_View_Template' ) ) {
 
 				<?php if ( $editable ) : ?>
 					<div class="ddwcsub-tools">
-						<div class="ddwcsub-tool ddwcsub-tool-locked ddfw-upgrade-to-pro-tag-wrapper">
-							<div class="ddwcsub-tool-summary">
-								<span class="ddwcsub-tool-icon" aria-hidden="true"><?php echo wp_kses( ddwcsub_icon( 'plus', 18 ), ddwcsub_kses_icon() ); ?></span>
-								<span class="ddwcsub-tool-text">
-									<strong><?php esc_html_e( 'Edit products', 'devdiggers-subscriptions-for-woocommerce' ); ?></strong>
-									<small><?php esc_html_e( 'Add or remove products and change quantities on a subscription with Pro.', 'devdiggers-subscriptions-for-woocommerce' ); ?></small>
-								</span>
-								<?php echo wp_kses_post( ddfw_get_pro_tag() ); ?>
-							</div>
-						</div>
-
 						<details class="ddwcsub-tool">
 							<summary>
 								<span class="ddwcsub-tool-icon" aria-hidden="true"><?php echo wp_kses( ddwcsub_icon( 'tag', 18 ), ddwcsub_kses_icon() ); ?></span>
@@ -442,14 +427,6 @@ if ( ! class_exists( 'DDWCSUB_Subscription_View_Template' ) ) {
 				__( 'Ends', 'devdiggers-subscriptions-for-woocommerce' )          => ddwcsub_format_date( $sub->get( 'end_gmt' ) ),
 				__( 'Renewals paid', 'devdiggers-subscriptions-for-woocommerce' ) => (string) (int) $sub->get( 'renewal_count' ) . ( $sub->get( 'max_renewals' ) ? ' / ' . (int) $sub->get( 'max_renewals' ) : '' ),
 			];
-
-			// A failed renewal waiting for its retry: that date comes before the regular next payment.
-			foreach ( ( new DDWCSUB_Renewal_Helper() )->get_open( $sub->get_id() ) as $open_renewal ) {
-				if ( ! empty( $open_renewal['next_retry_gmt'] ) ) {
-					$rows[ __( 'Payment retry', 'devdiggers-subscriptions-for-woocommerce' ) ] = ddwcsub_format_date( $open_renewal['next_retry_gmt'], true );
-					break;
-				}
-			}
 			?>
 			<div class="ddfw-fields-section">
 				<div class="ddfw-fields-section-header"><h3><?php esc_html_e( 'Schedule', 'devdiggers-subscriptions-for-woocommerce' ); ?></h3><p class="description"><?php esc_html_e( 'When the customer is charged. Moving the date does not charge anything now.', 'devdiggers-subscriptions-for-woocommerce' ); ?></p></div>
@@ -511,7 +488,7 @@ if ( ! class_exists( 'DDWCSUB_Subscription_View_Template' ) ) {
 										<td><a href="<?php echo esc_url( $order->get_edit_order_url() ); ?>">#<?php echo esc_html( $order->get_order_number() ); ?></a></td>
 										<td><?php echo esc_html( isset( $types[ $type ] ) ? $types[ $type ] : __( 'Subscription order', 'devdiggers-subscriptions-for-woocommerce' ) ); ?></td>
 										<td><?php echo esc_html( $order->get_date_created() ? wc_format_datetime( $order->get_date_created(), get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) : '' ); ?></td>
-										<td><span class="ddwcsub-pill <?php echo esc_attr( $order->is_paid() ? 'ddwcsub-pill-success' : 'ddwcsub-pill-muted' ); ?>"><?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?></span></td>
+										<td><mark class="order-status status-<?php echo esc_attr( $order->get_status() ); ?>"><span><?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?></span></mark></td>
 										<td><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></td>
 									</tr>
 								<?php endforeach; ?>
@@ -586,12 +563,12 @@ if ( ! class_exists( 'DDWCSUB_Subscription_View_Template' ) ) {
 		 */
 		protected function renewal_status_label( $status ) {
 			$labels = [
-				'failed'          => __( 'Payment failed, retries scheduled', 'devdiggers-subscriptions-for-woocommerce' ),
+				'failed'          => __( 'Payment failed, waiting for the customer', 'devdiggers-subscriptions-for-woocommerce' ),
 				'requires_action' => __( 'Waiting for the customer to authenticate', 'devdiggers-subscriptions-for-woocommerce' ),
 				'manual'          => __( 'Waiting for the customer to pay', 'devdiggers-subscriptions-for-woocommerce' ),
 				'review'          => __( 'Charge needs review', 'devdiggers-subscriptions-for-woocommerce' ),
 				'pending'         => __( 'Payment processing', 'devdiggers-subscriptions-for-woocommerce' ),
-				'unpaid'          => __( 'Unpaid after every retry', 'devdiggers-subscriptions-for-woocommerce' ),
+				'unpaid'          => __( 'Unpaid after the grace period', 'devdiggers-subscriptions-for-woocommerce' ),
 			];
 
 			return isset( $labels[ $status ] ) ? $labels[ $status ] : $status;

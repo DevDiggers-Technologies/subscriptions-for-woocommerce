@@ -98,14 +98,11 @@ if ( ! class_exists( 'DDWCSUB_Admin_Functions' ) ) {
 					if ( $renewal && (int) $renewal['subscription_id'] === $id && in_array( $renewal['status'], [ 'failed', 'review', 'requires_action', 'unpaid' ], true ) ) {
 						global $wpdb;
 
-						// The admin checked the gateway: put the renewal back in the retry queue for one immediate attempt.
+						// The admin checked the gateway and asked for one charge now.
 						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare-and-swap.
 						$wpdb->update(
 							$wpdb->prefix . 'ddwcsub_renewals',
-							[
-								'status'         => 'failed',
-								'next_retry_gmt' => ddwcsub_gmt(),
-							],
+							[ 'status' => 'failed' ],
 							[
 								'id'     => $renewal['id'],
 								'status' => $renewal['status'],

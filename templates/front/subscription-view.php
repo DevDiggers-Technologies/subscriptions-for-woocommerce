@@ -76,8 +76,8 @@ foreach ( ddwcsub_payments()->get_adapters() as $ddwcsub_adapter ) {
 		<dl class="ddwcsub-stats">
 			<?php if ( $ddwcsub_unpaid && ! $ddwcsub_unpaid->is_paid() && $subscription->has_status( [ 'past_due', 'on_hold' ] ) ) : ?>
 				<div class="ddwcsub-stat-main is-danger">
-					<dt><?php echo ! empty( $ddwcsub_open[0]['next_retry_gmt'] ) ? esc_html__( 'We try again on', 'devdiggers-subscriptions-for-woocommerce' ) : esc_html__( 'Payment', 'devdiggers-subscriptions-for-woocommerce' ); ?></dt>
-					<dd><?php echo ! empty( $ddwcsub_open[0]['next_retry_gmt'] ) ? esc_html( ddwcsub_format_date( $ddwcsub_open[0]['next_retry_gmt'] ) ) : esc_html__( 'Due now', 'devdiggers-subscriptions-for-woocommerce' ); ?></dd>
+					<dt><?php esc_html_e( 'Payment', 'devdiggers-subscriptions-for-woocommerce' ); ?></dt>
+					<dd><?php esc_html_e( 'Due now', 'devdiggers-subscriptions-for-woocommerce' ); ?></dd>
 				</div>
 			<?php elseif ( $ddwcsub_next && $subscription->has_status( [ 'active', 'past_due', 'on_hold' ] ) ) : ?>
 				<div class="ddwcsub-stat-main">

@@ -395,35 +395,6 @@ if ( ! function_exists( 'ddfw_get_upgrade_to_pro_section' ) ) {
 	}
 }
 
-if ( ! function_exists( 'ddfw_locked_field' ) ) {
-	/**
-	 * A disabled copy of a field, labelled PRO.
-	 *
-	 * The field is renamed to a locked id, so a setting of that name is never
-	 * registered and options.php discards it even if the disabled attribute is
-	 * removed in the browser.
-	 *
-	 * @param array  $field  Field arguments as DDFW_Layout expects them.
-	 * @param string $prefix Plugin prefix, for example ddwcmpa.
-	 * @return array
-	 */
-	function ddfw_locked_field( $field, $prefix = 'ddfw' ) {
-		$prefix = trim( (string) $prefix, '-_' );
-		$id     = $prefix . '-locked-' . ( isset( $field['id'] ) ? $field['id'] : '' );
-
-		$field['label']             = ( isset( $field['label'] ) ? $field['label'] : '' ) . ' ' . ddfw_get_pro_tag();
-		$field['id']                = $id;
-		$field['name']              = '_' . str_replace( '-', '_', $id );
-		$field['field_class']       = [ 'ddfw-upgrade-to-pro-tag-wrapper' ];
-		$field['custom_attributes'] = array_merge(
-			isset( $field['custom_attributes'] ) ? (array) $field['custom_attributes'] : [],
-			[ 'disabled' => 'disabled' ]
-		);
-
-		return $field;
-	}
-}
-
 if ( ! function_exists( 'ddfw_initial_avatar' ) ) {
 	/**
 	 * Print a round avatar with the user's first initial. Local only: no Gravatar request.

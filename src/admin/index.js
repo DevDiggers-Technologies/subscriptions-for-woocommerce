@@ -2,6 +2,7 @@
  * Admin screens: repeaters (reasons), email switches, confirmations. Product fields have their own module. Native delegation (./delegate) so every control keeps working after framework turbo visits.
  */
 import './style.less';
+import './woo-screens.less';
 import { on, enhance } from './delegate';
 import './product';
 

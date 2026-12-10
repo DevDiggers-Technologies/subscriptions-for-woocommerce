@@ -257,7 +257,7 @@ if ( ! class_exists( 'DDWCSUB_Setup_Wizard' ) ) {
 						'id'          => 'ddwcsub-after-dunning',
 						'name'        => 'ddwcsub_after_dunning',
 						'label'       => esc_html__( 'If it stays unpaid', 'devdiggers-subscriptions-for-woocommerce' ),
-						'description' => esc_html__( 'We retry a failed renewal once, 3 days later. Smart retry schedules come with Pro.', 'devdiggers-subscriptions-for-woocommerce' ),
+						'description' => esc_html__( 'When a renewal fails, the customer is emailed a link to update the card or pay now. After the grace period, this happens.', 'devdiggers-subscriptions-for-woocommerce' ),
 						'options'     => [
 							'on_hold' => esc_html__( 'Put the subscription on hold', 'devdiggers-subscriptions-for-woocommerce' ),
 							'cancel'  => esc_html__( 'Cancel the subscription', 'devdiggers-subscriptions-for-woocommerce' ),

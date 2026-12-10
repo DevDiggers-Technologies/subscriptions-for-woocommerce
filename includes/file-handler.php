@@ -35,6 +35,9 @@ if ( ! class_exists( 'DDWCSUB_File_Handler' ) ) {
 			// Always: renewals, dunning, emails and order routing (D1: existing subscriptions keep working).
 			new Common\DDWCSUB_Common_Hooks( $ddwcsub_configuration );
 
+			// Subscription data on WooCommerce screens; its Status tools also run from the REST API and WP-CLI.
+			new Admin\DDWCSUB_Woo_Screens_Hooks();
+
 			if ( is_admin() ) {
 				new DDWCSUB_Admin_Dashboard( $ddwcsub_configuration );
 				new Admin\DDWCSUB_Admin_Hooks( $ddwcsub_configuration );
