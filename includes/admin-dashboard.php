@@ -403,6 +403,11 @@ if ( ! class_exists( 'DDWCSUB_Admin_Dashboard' ) ) {
 				$this->localize();
 			}
 
+			// Users, the WordPress dashboard and WooCommerce > Status show subscription columns, the widget and the status rows.
+			if ( $screen && in_array( $screen->id, [ 'users', 'user-edit', 'profile', 'dashboard', 'woocommerce_page_wc-status' ], true ) ) {
+				wp_enqueue_style( 'ddwcsub-admin-style', DDWCSUB_PLUGIN_URL . 'assets/css/admin.css', [], $version( 'assets/css/admin.css' ) );
+			}
+
 			if ( ! $this->dashboard || ! $this->dashboard->is_a_plugin_page() ) {
 				return;
 			}

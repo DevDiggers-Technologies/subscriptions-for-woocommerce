@@ -213,10 +213,10 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 		}
 
 		/**
-		 * Create the order (once) and charge it. Used for the first attempt and for retries.
+		 * Create the order (once) and charge it. Used for the first attempt and when the customer or the store asks to charge again.
 		 *
 		 * @param int  $renewal_id Renewal ID.
-		 * @param bool $is_retry Retry attempt.
+		 * @param bool $is_retry Charge again after a failure.
 		 * @return string Renewal status after the attempt.
 		 */
 		public function charge( $renewal_id, $is_retry = false ) {
@@ -496,7 +496,6 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 			$renewal = $this->get( $renewal_id );
 			$type    = 'soft';
 			$status  = 'failed';
-			$retry   = null;
 
 			switch ( $result->status ) {
 				case DDWCSUB_Charge_Result::MANUAL:
@@ -510,17 +509,14 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 				case DDWCSUB_Charge_Result::HARD_DECLINE:
 					$type = 'hard';
 					break;
-				default:
-					$retry = $this->next_retry( $renewal );
 			}
 
 			$this->update(
 				$renewal_id,
 				[
-					'status'         => $status,
-					'decline_code'   => sanitize_key( $result->decline_code ),
-					'decline_type'   => $type,
-					'next_retry_gmt' => $retry,
+					'status'       => $status,
+					'decline_code' => sanitize_key( $result->decline_code ),
+					'decline_type' => $type,
 				]
 			);
 
@@ -542,7 +538,6 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 						'data'       => [
 							'decline_code' => $result->decline_code,
 							'decline_type' => $type,
-							'next_retry'   => $retry,
 						],
 					]
 				);
@@ -559,19 +554,13 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 				isset( $email[ $type ] ) ? $email[ $type ] : 'payment_failed',
 				$subscription,
 				[
-					'order'      => $order,
-					'next_retry' => $retry,
-					'hard'       => 'hard' === $type,
+					'order' => $order,
+					'hard'  => 'hard' === $type,
 				]
 			);
 
 			if ( 'manual' !== $type && 1 === (int) $renewal['attempts'] ) {
 				ddwcsub_send_email( 'admin_payment_failed', $subscription, [ 'order' => $order ] );
-			}
-
-			// A soft decline on the last retry ends dunning now; others wait out the grace period.
-			if ( 'soft' === $type && null === $retry ) {
-				$this->exhaust( $renewal_id );
 			}
 
 			/**
@@ -587,21 +576,8 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 		}
 
 		/**
-		 * Next retry time: one retry, three days after the first failure, or null when it was used.
-		 *
-		 * @param array $renewal Renewal row (attempts already counted).
-		 * @return string|null
-		 */
-		public function next_retry( $renewal ) {
-			if ( (int) $renewal['attempts'] > 1 ) {
-				return null;
-			}
-
-			return ddwcsub_gmt( ddwcsub_ts( $renewal['created_gmt'] ) + 3 * DAY_IN_SECONDS );
-		}
-
-		/**
-		 * Retry a failed renewal (Action Scheduler job `ddwcsub_retry_renewal`). Only one worker wins the row.
+		 * Charge a failed renewal again, now. Only the store (Retry now) or the customer (new payment method) starts
+		 * this: nothing schedules it. Only one worker wins the row.
 		 *
 		 * @param int $renewal_id Renewal ID.
 		 * @return string Status.
@@ -609,7 +585,7 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 		public function retry( $renewal_id ) {
 			$renewal = $this->get( $renewal_id );
 
-			if ( ! $renewal || 'failed' !== $renewal['status'] || empty( $renewal['next_retry_gmt'] ) || ddwcsub_ts( $renewal['next_retry_gmt'] ) > ddwcsub_now() ) {
+			if ( ! $renewal || 'failed' !== $renewal['status'] ) {
 				return $renewal ? $renewal['status'] : '';
 			}
 
@@ -644,11 +620,10 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 				$renewal_id,
 				array_merge(
 					[
-						'status'         => 'succeeded',
-						'recovered'      => $recovered,
-						'next_retry_gmt' => null,
-						'order_id'       => $order->get_id(),
-						'amount'         => wc_format_decimal( $order->get_total() ),
+						'status'    => 'succeeded',
+						'recovered' => $recovered,
+						'order_id'  => $order->get_id(),
+						'amount'    => wc_format_decimal( $order->get_total() ),
 					],
 					$extra
 				),
@@ -747,10 +722,7 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 
 			if ( 1 !== $this->update(
 				$renewal_id,
-				[
-					'status'         => 'unpaid',
-					'next_retry_gmt' => null,
-				],
+				[ 'status' => 'unpaid' ],
 				[ 'status' => $renewal['status'] ]
 			) ) {
 				return;
@@ -769,29 +741,26 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 					$order->update_status( 'cancelled', __( 'Subscription canceled after unpaid renewal.', 'devdiggers-subscriptions-for-woocommerce' ) );
 				}
 
-				ddwcsub_subscriptions()->transition( $subscription, 'cancelled', __( 'Canceled: the renewal stayed unpaid after every retry and the grace period.', 'devdiggers-subscriptions-for-woocommerce' ), [ 'reason' => 'payment_failed' ] );
+				ddwcsub_subscriptions()->transition( $subscription, 'cancelled', __( 'Canceled: the renewal stayed unpaid after the grace period.', 'devdiggers-subscriptions-for-woocommerce' ), [ 'reason' => 'payment_failed' ] );
 			} else {
-				ddwcsub_subscriptions()->transition( $subscription, 'on_hold', __( 'On hold: the renewal stayed unpaid after every retry and the grace period. Paying the renewal order reactivates it.', 'devdiggers-subscriptions-for-woocommerce' ) );
+				ddwcsub_subscriptions()->transition( $subscription, 'on_hold', __( 'On hold: the renewal stayed unpaid after the grace period. Paying the renewal order reactivates it.', 'devdiggers-subscriptions-for-woocommerce' ) );
 			}
 		}
 
 		/**
-		 * New payment method during dunning: retry the open renewal on the next sweep.
+		 * The customer chose a new payment method while a renewal is unpaid: charge it with that method now.
 		 *
 		 * @param int $subscription_id Subscription ID.
 		 * @return void
 		 */
 		public function retry_after_method_change( $subscription_id ) {
 			foreach ( $this->get_open( $subscription_id ) as $renewal ) {
+				if ( in_array( $renewal['status'], [ 'requires_action', 'manual' ], true ) ) {
+					$this->update( $renewal['id'], [ 'status' => 'failed' ], [ 'status' => $renewal['status'] ] );
+				}
+
 				if ( in_array( $renewal['status'], [ 'failed', 'requires_action', 'manual' ], true ) ) {
-					$this->update(
-						$renewal['id'],
-						[
-							'status'         => 'failed',
-							'next_retry_gmt' => ddwcsub_gmt(),
-						],
-						[ 'status' => $renewal['status'] ]
-					);
+					$this->retry( $renewal['id'] ); // Only a 'failed' row is charged; charge() claims it atomically.
 				}
 			}
 		}

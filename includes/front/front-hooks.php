@@ -53,7 +53,9 @@ if ( ! class_exists( 'DDWCSUB_Front_Hooks' ) ) {
 			add_filter( 'query_vars', [ $this, 'ddwcsub_query_vars' ] );
 			add_filter( 'woocommerce_account_menu_items', [ $this, 'ddwcsub_account_menu' ] );
 			add_action( 'woocommerce_account_' . $endpoint . '_endpoint', [ $this, 'ddwcsub_account_content' ] );
-			add_filter( 'the_title', [ $this, 'ddwcsub_endpoint_title' ] );
+			// WooCommerce titles its own endpoints, so only our endpoint's title passes through us.
+			add_filter( 'woocommerce_get_query_vars', [ $this, 'ddwcsub_wc_query_vars' ] );
+			add_filter( 'woocommerce_endpoint_' . $endpoint . '_title', [ $this, 'ddwcsub_endpoint_title' ] );
 
 			// Shortcodes and forms.
 			add_shortcode( 'ddwcsub_cancel_contract', [ $this, 'ddwcsub_cancel_contract_shortcode' ] );

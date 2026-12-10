@@ -52,17 +52,6 @@ if ( ! class_exists( 'DDWCSUB_Payment_Adapter' ) ) {
 		}
 
 		/**
-		 * Customer actions this payment method cannot follow for a subscription (e.g. a gateway that runs its own
-		 * billing schedule). None by default.
-		 *
-		 * @param DDWCSUB_Subscription $subscription Subscription.
-		 * @return string[]
-		 */
-		public function locked_actions( DDWCSUB_Subscription $subscription ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Overridden by adapters that lock actions.
-			return [];
-		}
-
-		/**
 		 * The WooCommerce payment token saved on the subscription.
 		 *
 		 * @param DDWCSUB_Subscription $subscription Subscription.

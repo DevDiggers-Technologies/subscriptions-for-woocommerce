@@ -6,7 +6,7 @@
  * @package DevDiggers Subscriptions for WooCommerce
  * @version 1.0.0
  *
- * @var string   $step '' (button, then the form below it), confirm, done
+ * @var string   $step '' (button, then the form below it), confirm, done, link (opened from the emailed confirmation)
  * @var array    $data
  * @var string   $key
  * @var array    $config
@@ -58,6 +58,21 @@ defined( 'ABSPATH' ) || exit();
 			<button type="submit" class="ddwcsub-btn ddwcsub-btn-danger"><?php echo esc_html( $config['cancel_confirm_label'] ); ?></button>
 		</form>
 	</section>
+<?php elseif ( 'link' === $step ) : ?>
+	<section class="ddwcsub-card" aria-labelledby="ddwcsub-cc-link">
+		<h2 id="ddwcsub-cc-link"><?php esc_html_e( 'Confirm your cancellation', 'devdiggers-subscriptions-for-woocommerce' ); ?></h2>
+		<dl class="ddwcsub-facts">
+			<div><dt><?php esc_html_e( 'Subscription', 'devdiggers-subscriptions-for-woocommerce' ); ?></dt><dd><?php echo esc_html( ddwcsub_number( $data['id'] ) ); ?></dd></div>
+			<div><dt><?php esc_html_e( 'Type', 'devdiggers-subscriptions-for-woocommerce' ); ?></dt><dd><?php echo 'extraordinary' === $data['type'] ? esc_html__( 'Extraordinary, with immediate effect', 'devdiggers-subscriptions-for-woocommerce' ) : esc_html__( 'Ordinary, at the next possible date', 'devdiggers-subscriptions-for-woocommerce' ); ?></dd></div>
+		</dl>
+		<form method="post">
+			<input type="hidden" name="ddwcsub_do" value="cancel_contract" />
+			<input type="hidden" name="ddwcsub_step" value="confirm_link" />
+			<input type="hidden" name="ddwcsub_key" value="<?php echo esc_attr( $key ); ?>" />
+			<?php wp_nonce_field( 'ddwcsub_cancel_contract', 'ddwcsub_nonce', false ); ?>
+			<button type="submit" class="ddwcsub-btn ddwcsub-btn-danger"><?php echo esc_html( $config['cancel_confirm_label'] ); ?></button>
+		</form>
+	</section>
 <?php else : ?>
 	<section class="ddwcsub-card" aria-labelledby="ddwcsub-cc-done" role="status">
 		<h2 id="ddwcsub-cc-done"><?php esc_html_e( 'Your cancellation was received', 'devdiggers-subscriptions-for-woocommerce' ); ?></h2>
@@ -67,7 +82,7 @@ defined( 'ABSPATH' ) || exit();
 			echo esc_html( sprintf( __( 'Received on %s.', 'devdiggers-subscriptions-for-woocommerce' ), ddwcsub_format_date( isset( $data['received'] ) ? $data['received'] : ddwcsub_gmt(), true ) ) );
 			?>
 		</p>
-		<p><?php esc_html_e( 'We send a confirmation with the details and the end date to the email address of the subscription. If we cannot match your notice to a subscription automatically, our team processes it and replies to the email address you entered.', 'devdiggers-subscriptions-for-woocommerce' ); ?></p>
+		<p><?php esc_html_e( 'If you were signed in to the account that owns the subscription, it is canceled and a confirmation with the end date is on its way. Otherwise we email a confirmation link to the email address of the subscription: open it and confirm to finish. If we cannot match your notice to a subscription, our team processes it and replies to the email address you entered.', 'devdiggers-subscriptions-for-woocommerce' ); ?></p>
 		<p class="ddwcsub-muted"><?php esc_html_e( 'Please keep this page or the email as your record.', 'devdiggers-subscriptions-for-woocommerce' ); ?></p>
 	</section>
 <?php endif; ?>

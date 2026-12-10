@@ -70,16 +70,6 @@ if ( ! class_exists( 'DDWCSUB_Common_Functions' ) ) {
 		}
 
 		/**
-		 * Retry job.
-		 *
-		 * @param int $renewal_id Renewal ID.
-		 * @return void
-		 */
-		public function ddwcsub_run_retry( $renewal_id ) {
-			( new DDWCSUB_Renewal_Helper() )->retry( absint( $renewal_id ) );
-		}
-
-		/**
 		 * Classic checkout created the order.
 		 *
 		 * @param int $order_id Order ID.
@@ -221,7 +211,7 @@ if ( ! class_exists( 'DDWCSUB_Common_Functions' ) ) {
 		 * @param int $product_id Product or variation ID of the download.
 		 * @return bool
 		 */
-		public function ddwcsub_download_locked( $order_id, $product_id ) {
+		public function ddwcsub_download_closed( $order_id, $product_id ) {
 			$order = wc_get_order( $order_id );
 			$ids   = $order ? ddwcsub_get_order_subscription_ids( $order ) : [];
 
@@ -271,7 +261,7 @@ if ( ! class_exists( 'DDWCSUB_Common_Functions' ) ) {
 			$kept = [];
 
 			foreach ( $downloads as $download ) {
-				if ( $this->ddwcsub_download_locked( $download['order_id'], $download['product_id'] ) ) {
+				if ( $this->ddwcsub_download_closed( $download['order_id'], $download['product_id'] ) ) {
 					continue;
 				}
 
@@ -305,7 +295,7 @@ if ( ! class_exists( 'DDWCSUB_Common_Functions' ) ) {
 		 * @return void
 		 */
 		public function ddwcsub_guard_download( $email, $order_key, $product_id, $user_id, $download_id, $order_id ) {
-			if ( $this->ddwcsub_download_locked( $order_id, $product_id ) ) {
+			if ( $this->ddwcsub_download_closed( $order_id, $product_id ) ) {
 				wp_die(
 					esc_html__( 'This download was part of a subscription that has ended. Renew or resubscribe to download it again.', 'devdiggers-subscriptions-for-woocommerce' ),
 					esc_html__( 'Download unavailable', 'devdiggers-subscriptions-for-woocommerce' ),

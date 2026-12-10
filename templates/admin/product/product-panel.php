@@ -16,6 +16,14 @@ defined( 'ABSPATH' ) || exit();
 $ddwcsub_enabled = 'yes' === $product->get_meta( '_ddwcsub_enabled' );
 ?>
 <div id="ddwcsub_product_data" class="panel woocommerce_options_panel hidden ddwcsub-product-panel">
+	<?php
+	/**
+	 * Top of the Subscription tab (active subscriber count).
+	 *
+	 * @param \WC_Product $product Product.
+	 */
+	do_action( 'ddwcsub_product_panel_top', $product );
+	?>
 	<div class="options_group">
 		<?php
 		woocommerce_wp_checkbox(
@@ -80,13 +88,9 @@ $ddwcsub_enabled = 'yes' === $product->get_meta( '_ddwcsub_enabled' );
 	</div>
 
 	<div class="options_group ddwcsub-show-if-enabled ddwcsub-pro-product-features">
-		<p class="form-field ddfw-upgrade-to-pro-tag-wrapper">
-			<label><?php esc_html_e( 'More with Pro', 'devdiggers-subscriptions-for-woocommerce' ); ?></label>
-			<?php echo wp_kses_post( ddfw_get_pro_tag() ); ?>
-			<span class="description">
-				<?php esc_html_e( 'Up to 12 plans per product (weekly, monthly, quarterly…), a reusable plan library, store-wide subscribe & save, prepaid plans, synced renewal dates, gift subscriptions and build-a-box.', 'devdiggers-subscriptions-for-woocommerce' ); ?>
-				<a href="<?php echo esc_url( ddwcsub_get_pro_url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Upgrade to Pro', 'devdiggers-subscriptions-for-woocommerce' ); ?></a>
-			</span>
+		<p class="description ddwcsub-pro-note">
+			<?php esc_html_e( 'The separate Pro plugin adds several plans per product, prepaid plans, synced renewal dates, gift subscriptions and build-a-box.', 'devdiggers-subscriptions-for-woocommerce' ); ?>
+			<a href="<?php echo esc_url( ddwcsub_get_pro_url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Learn more', 'devdiggers-subscriptions-for-woocommerce' ); ?></a>
 		</p>
 	</div>
 </div>

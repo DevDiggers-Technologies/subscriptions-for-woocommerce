@@ -1,0 +1,111 @@
+// Subscription data on WooCommerce and WordPress screens (orders, edit order, users, products, dashboard, status).
+// Same tokens as the subscription status badge and the other DevDiggers plugins' order columns.
+@ddwcsub-muted: #6b7280;
+@ddwcsub-line: #f0f0f1;
+
+.ddwcsub-muted { color: #a7aaad; }
+
+// Orders list and products list.
+.column-ddwcsub_subscription { width: 130px; }
+.column-ddwcsub_subscribers, .column-ddwcsub_subscriptions { width: 120px; }
+
+.ddwcsub-order-role {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 1px 8px;
+	border-radius: 6px;
+	background: #eff4ff;
+	color: #0256ff;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.6;
+	white-space: nowrap;
+	svg { flex: none; }
+}
+.ddwcsub-order-role-signup { background: #f0fdf4; color: #15803d; }
+.ddwcsub-order-role-switch { background: #f5f3ff; color: #6d28d9; }
+.ddwcsub-order-role-prepaid { background: #fffbeb; color: #b45309; }
+.ddwcsub-order-role-links { display: block; margin-top: 2px; font-size: 12px; }
+
+// Edit order: Subscription box.
+.ddwcsub-order-box + .ddwcsub-order-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid @ddwcsub-line; }
+.ddwcsub-order-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; strong { font-size: 14px; } }
+.ddwcsub-order-box .ddwcsub-list-meta { margin: 4px 0 10px; }
+.ddwcsub-rows {
+	margin: 0;
+	> div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid @ddwcsub-line; }
+	> div:last-child { border-bottom: 0; }
+	dt { color: @ddwcsub-muted; }
+	dd { margin: 0; text-align: right; }
+}
+.ddwcsub-order-box-title { margin: 14px 0 6px !important; color: @ddwcsub-muted; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.ddwcsub-related-orders {
+	margin: 0;
+	li { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; padding: 6px 0; border-bottom: 1px solid @ddwcsub-line; }
+	li:last-child { border-bottom: 0; }
+	small { display: block; color: @ddwcsub-muted; font-size: 11px; font-weight: 400; }
+	.ddwcsub-related-right { text-align: right; flex: none; }
+	mark.order-status { margin: 0; font-size: 11px; line-height: 1.8; span { margin: 0 8px; } }
+}
+.ddwcsub-order-box-warning { margin: 12px 0 0 !important; padding: 8px 10px; border-radius: 6px; background: #fffbeb; color: #92400e; font-size: 12px; }
+.ddwcsub-order-box-actions { margin: 12px 0 0 !important; .button { width: 100%; text-align: center; } }
+
+// Edit order: line under a subscription item.
+.ddwcsub-item-schedule {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-top: 6px;
+	color: #50575e;
+	font-size: 12px;
+	svg { color: #0256ff; }
+	mark.ddwcsub-status { padding: 0 8px; font-size: 11px; }
+}
+
+// Orders list preview.
+.ddwcsub-preview {
+	ul { margin: 0; }
+	li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+	li span { color: @ddwcsub-muted; }
+}
+
+// Users.
+.ddwcsub-user-subscriptions { max-width: 960px; td { vertical-align: middle; } }
+
+// Product data box: subscriber count.
+.woocommerce_options_panel p.ddwcsub-product-subscribers,
+.ddwcsub-product-subscribers {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 12px !important;
+	padding: 10px 12px !important;
+	border-radius: 6px;
+	background: #eff4ff;
+	color: #1e3a8a;
+	font-size: 12px;
+	line-height: 1.5;
+	svg { flex: none; margin-top: 2px; }
+	a { white-space: nowrap; }
+}
+
+// WordPress dashboard widget.
+.ddwcsub-wp-widget {
+	.ddwcsub-wp-widget-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+	.ddwcsub-wp-widget-tile {
+		display: block;
+		padding: 12px;
+		border: 1px solid #e5e7eb;
+		border-radius: 8px;
+		color: inherit;
+		text-decoration: none;
+		&:hover, &:focus-visible { border-color: #0256ff; outline: none; box-shadow: none; }
+		> span { display: block; color: @ddwcsub-muted; font-size: 12px; }
+		> strong { display: block; margin-top: 4px; color: #1d2327; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+		small { color: @ddwcsub-muted; font-size: 12px; font-weight: 400; }
+		&.is-alert strong { color: #b91c1c; }
+	}
+	.ddwcsub-wp-widget-links { margin: 12px 0 0; }
+}

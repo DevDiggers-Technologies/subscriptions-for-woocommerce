@@ -324,6 +324,22 @@ select.select2-hidden-accessible { min-width: 0 !important; max-width: 1px !impo
 	.ddwcsub-pill { justify-self: start; margin: 2px 0 0; }
 }
 .ddwcsub-orders-table td:last-child, .ddwcsub-orders-table th:last-child { text-align: right; }
+// Order statuses in WooCommerce colors; its admin stylesheet is not loaded on this page.
+.ddwcsub-orders-table mark.order-status {
+	display: inline-flex;
+	max-width: 100%;
+	border-radius: 4px;
+	background: #e5e5e5;
+	color: #454545;
+	font-size: 12px;
+	line-height: 2em;
+	white-space: nowrap;
+	> span { margin: 0 1em; overflow: hidden; text-overflow: ellipsis; }
+	&.status-processing { background: #c6e1c6; color: #2c4700; }
+	&.status-completed { background: #c8d7e1; color: #003d66; }
+	&.status-on-hold { background: #f8dda7; color: #573b00; }
+	&.status-failed, &.status-trash { background: #eba3a3; color: #570000; }
+}
 
 // Items card tools: "Add a product" and "Change price" as two disclosure rows with labeled forms.
 .ddwcsub-tools { border: 1px solid #e5e7eb; border-radius: 10px; margin-top: 16px; overflow: hidden; }
@@ -340,7 +356,6 @@ select.select2-hidden-accessible { min-width: 0 !important; max-width: 1px !impo
 	&:hover { background: #f9fafb; }
 	&:focus-visible { outline: 2px solid @primary; outline-offset: -2px; }
 }
-.ddwcsub-tool-locked .ddwcsub-tool-summary { align-items: center; display: flex; gap: 12px; padding: 12px 14px; .ddfw-pro-tag { position: static; margin-left: auto; } }
 .ddwcsub-tool[open] > summary { background: #f9fafb; border-bottom: 1px solid #e5e7eb; &::after { transform: rotate(180deg); } }
 // Plain glyph in the text color: the summary text carries the meaning, a tinted tile only added noise.
 .ddwcsub-tool-icon { align-items: center; color: #374151; display: inline-flex; flex: none; justify-content: center; width: 20px; }
@@ -409,10 +424,7 @@ select.select2-hidden-accessible { min-width: 0 !important; max-width: 1px !impo
 }
 
 // Free: Pro teasers.
-.ddwcsub-locked-row td { opacity: .75; }
-.ddwcsub-locked-row td:last-child { opacity: 1; }
 .ddwcsub-pro-list { margin: 0 0 12px; padding-left: 18px; list-style: disc; li { margin: 0 0 4px; } }
-.ddwcsub-plans-footer .ddfw-upgrade-to-pro-tag-wrapper { display: inline-flex; align-items: center; gap: 6px; }
 
 // Dashboard Reports teaser: the PRO tag sits inline before the text (the framework positions it absolutely).
 body:has(.devdiggers-wrap) .ddwcsub-pro-lead .ddfw-pro-tag { position: static; margin-right: 6px; vertical-align: middle; }

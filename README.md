@@ -1,6 +1,6 @@
 # DevDiggers Subscriptions for WooCommerce
 
-Sell WooCommerce subscriptions and subscribe & save products with Stripe and PayPal recurring payments, free trials, failed payment retry and customer self-service in My Account.
+Sell WooCommerce subscriptions and subscribe & save products with Stripe and PayPal recurring payments, free trials, failed payment emails and customer self-service in My Account.
 
 **Source:** [github.com/DevDiggers-Technologies/subscriptions-for-woocommerce](https://github.com/DevDiggers-Technologies/subscriptions-for-woocommerce)
 
@@ -26,7 +26,7 @@ Any simple product or variation can be sold as a subscription, or as subscribe &
 
 - **Plans:** one plan per product, and an own plan per variation if needed. Any interval, percent or fixed discount, free trial, sign-up fee, fixed length, renewal shipping mode, purchase limits. Coupons on the first payment or every renewal.
 - **Payments:** Stripe (WooCommerce Stripe Gateway) and PayPal (PayPal Payments) automatic renewals, manual renewals with a pay link. Classic and block checkout. Consent checkbox.
-- **Failed payments:** one retry after 3 days, grace period, then on hold or cancel.
+- **Failed payments:** email with update-card and pay-now links, grace period, then on hold or cancel. No automatic re-charge.
 - **My Account:** shipping address, payment method, resubscribe, cancel with a reasons survey.
 - **Legal:** German cancellation page and footer link, EU withdrawal button, cancellation notices list, terms reminder and price change emails.
 - **Emails:** 19 WooCommerce emails for customers and admins.
@@ -53,7 +53,7 @@ Any simple product or variation can be sold as a subscription, or as subscribe &
 | Skip, reschedule, frequency, quantity, swap | No | Yes |
 | Upgrade or downgrade with proration, one-time add-ons | No | Yes |
 | Passwordless portal and one-click email buttons | No | Yes |
-| Failed payment retry | 1 retry after 3 days | Custom schedules |
+| Failed payment retry | Customer updates card or pays (charged right away) | Automatic retry schedules |
 | Card expiring emails | No | Yes |
 | Save offers, retention rules, A/B tests, win-back | No | Yes |
 | German cancellation page, EU withdrawal | Yes | Yes |
@@ -85,7 +85,7 @@ Settings live under **DevDiggers Plugins > Subscriptions > Configuration**: Gene
 ## Technical notes
 
 - Custom tables hold subscriptions, items, the MRR event log and the revenue ledger. Created on activation with `dbDelta`.
-- Renewals are scheduled with Action Scheduler (`ddwcsub_sweep`, `ddwcsub_process_renewal`, `ddwcsub_retry_renewal`).
+- Renewals are scheduled with Action Scheduler (`ddwcsub_sweep`, `ddwcsub_process_renewal`).
 - Payment adapters live in `includes/payments/adapters/` (Stripe, PayPal, manual).
 - Templates in `templates/front/` can be overridden by copying them to `yourtheme/devdiggers-subscriptions/`.
 - No REST routes, no licence or update checks, no telemetry.

@@ -75,9 +75,33 @@ foreach ( [ '_ddwcsub_plans', 'get_plans(', 'MAX_PLANS', 'ddwcsub-plan-add' ] as
 
 // 6. Coupons discount the first payment or every renewal (a count of renewals is Pro); no switch proration maths; the
 // dashboard window is fixed (any date range is a Pro report); editing a subscription's products is Pro; pause, retry schedules, LTV, renewal health, cancel reasons and the dashboard CSV are Pro.
-foreach ( [ 'renewals_count', 'consume_adjustments', "'limited'", 'function prorate(', 'function add_fee(', 'get_date_range(', "'add_item'", "'remove_item'", 'function change_quantity(', 'function delete_item(', "=> 'allow_pause'", "configuration['max_pause_cycles']", "configuration['cutoff_days']", "'ddwcsub_allow_pause'", 'ddwcsub_cycles', 'function get_ltv(', 'function get_arps(', 'function get_recovered(', 'function get_renewal_health(', 'function get_cancel_reasons(', 'function get_csv_rows(', 'ddwcsub_export_dashboard', 'function pause(', 'function resume(', 'resume_paused', "'retry_schedule'", '_prepaid_cycles', '_offer_discount', "'-locked-'", 'disabled="disabled"' ] as $needle ) {
+foreach ( [ 'renewals_count', 'consume_adjustments', "'limited'", 'function prorate(', 'function add_fee(', 'get_date_range(', "'add_item'", "'remove_item'", 'function change_quantity(', 'function delete_item(', "=> 'allow_pause'", "configuration['max_pause_cycles']", "configuration['cutoff_days']", "'ddwcsub_allow_pause'", 'ddwcsub_cycles', 'function get_ltv(', 'function get_arps(', 'function get_recovered(', 'function get_renewal_health(', 'function get_cancel_reasons(', 'function get_csv_rows(', 'ddwcsub_export_dashboard', 'function pause(', 'function resume(', 'resume_paused', "'retry_schedule'", '_prepaid_cycles', '_offer_discount', "'-locked-'", 'disabled="disabled"', 'queue_retries', 'ddwcsub_retry_renewal', 'function next_retry(', "add_filter( 'the_title'" ] as $needle ) {
 	if ( false !== strpos( $plan_code, $needle ) ) {
 		$fails[] = "Pro-only code in Free: $needle";
+	}
+}
+
+// 7. Shipped framework: human readable source for every compiled file, and no license or locked-field code in it.
+$fw = "$root/devdiggers-framework";
+foreach ( [ 'src/framework/index.js', 'src/dashboard/analytics/index.js', 'src/setup-wizard/index.js', 'src/mcp/index.js', 'src/review-notice/index.js', 'webpack.config.js', 'package.json' ] as $file ) {
+	if ( ! file_exists( "$fw/$file" ) ) {
+		$fails[] = "Framework source missing: devdiggers-framework/$file";
+	}
+}
+$fw_code = '';
+foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $fw, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+	if ( preg_match( '/\.(php|js|less|css)$/', $file ) && false === strpos( (string) $file, '/node_modules/' ) && ! preg_match( '#/assets/js/(chart|select2)\.js$#', (string) $file ) ) {
+		$fw_code .= file_get_contents( $file );
+	}
+}
+foreach ( [ 'function ddfw_locked_field', 'check-license', 'ddfw_verify_license', 'ddfwCheckLicense', 'licenseInterval', 'ddfw-license', 'class-ddfw-plugin-updater' ] as $needle ) {
+	if ( false !== strpos( $fw_code, $needle ) ) {
+		$fails[] = "License or lock code in the shipped framework: $needle";
+	}
+}
+foreach ( [ 'ddwcsub-tool-locked', 'ddwcsub-locked-row', 'ddfw-upgrade-to-pro-tag-wrapper' ] as $needle ) {
+	if ( false !== strpos( $plan_code, $needle ) ) {
+		$fails[] = "Pro teaser styled as a control: $needle";
 	}
 }
 

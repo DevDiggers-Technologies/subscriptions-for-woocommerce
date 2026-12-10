@@ -4,8 +4,8 @@
  * found again on the next sweep, so renewals cannot silently stop.
  *
  * Built for stores with millions of subscriptions: each kind of work pages through everything due in (date, ID)
- * order on an index, until nothing is left or the sweep's time budget (20 seconds) is spent. The renewal and retry
- * queues remember where they stopped, so a backlog (the first of the month) is worked through across sweeps instead of
+ * order on an index, until nothing is left or the sweep's time budget (20 seconds) is spent. The renewal
+ * queue remembers where they stopped, so a backlog (the first of the month) is worked through across sweeps instead of
  * re-reading the same rows, and a row that stays due (a failed step) never blocks the ones behind it.
  *
  * @package DevDiggers Subscriptions for WooCommerce
@@ -86,7 +86,6 @@ if ( ! class_exists( 'DDWCSUB_Scheduler_Helper' ) ) {
 				'prices'    => $this->apply_price_changes(),
 				'ended'     => $this->end_periods(),
 				'renewals'  => $this->queue_due_renewals( $sync ),
-				'retries'   => $this->queue_retries( $sync ),
 				'exhausted' => $this->expire_grace_periods(),
 				'review'    => $this->flag_stale_charges(),
 				'reminders' => $this->send_reminders(),
@@ -194,43 +193,7 @@ if ( ! class_exists( 'DDWCSUB_Scheduler_Helper' ) ) {
 		}
 
 		/**
-		 * Failed renewals whose retry time came.
-		 *
-		 * @param bool $sync Process now.
-		 * @return int
-		 */
-		protected function queue_retries( $sync ) {
-			global $wpdb;
-
-			return $this->drain(
-				"SELECT id, next_retry_gmt AS sort_key FROM {$wpdb->prefix}ddwcsub_renewals WHERE status = 'failed' AND next_retry_gmt IS NOT NULL AND next_retry_gmt <= %s",
-				[ ddwcsub_gmt() ],
-				'next_retry_gmt',
-				'id',
-				function ( $rows ) use ( $sync ) {
-					/**
-					 * Failed renewals this sweep retries.
-					 *
-					 * @param int[] $ids Renewal IDs whose retry time came (one page).
-					 */
-					$ids = (array) apply_filters( 'ddwcsub_due_retry_ids', array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) );
-
-					foreach ( $ids as $id ) {
-						if ( $sync ) {
-							$this->renewals->retry( $id );
-						} else {
-							as_enqueue_async_action( 'ddwcsub_retry_renewal', [ (int) $id ], 'ddwcsub', true );
-						}
-					}
-
-					return count( $ids );
-				},
-				'ddwcsub_sweep_cursor_retries'
-			);
-		}
-
-		/**
-		 * Unpaid renewals with no retry left, past the grace period.
+		 * Unpaid renewals past the grace period.
 		 *
 		 * @return int
 		 */
@@ -240,7 +203,7 @@ if ( ! class_exists( 'DDWCSUB_Scheduler_Helper' ) ) {
 			$cutoff = ddwcsub_gmt( ddwcsub_now() - max( 0, (int) $ddwcsub_configuration['grace_days'] ) * DAY_IN_SECONDS );
 
 			return $this->drain(
-				"SELECT id, created_gmt AS sort_key FROM {$wpdb->prefix}ddwcsub_renewals WHERE status IN ('failed','requires_action','manual') AND next_retry_gmt IS NULL AND created_gmt <= %s",
+				"SELECT id, created_gmt AS sort_key FROM {$wpdb->prefix}ddwcsub_renewals WHERE status IN ('failed','requires_action','manual') AND created_gmt <= %s",
 				[ $cutoff ],
 				'created_gmt',
 				'id',

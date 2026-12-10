@@ -29,7 +29,6 @@ if ( ! class_exists( 'DDWCSUB_Common_Hooks' ) ) {
 			add_action( 'init', [ $this, 'ddwcsub_ensure_schedule' ], 20 );
 			add_action( 'ddwcsub_sweep', [ $this, 'ddwcsub_run_sweep' ] );
 			add_action( 'ddwcsub_process_renewal', [ $this, 'ddwcsub_run_renewal' ] );
-			add_action( 'ddwcsub_retry_renewal', [ $this, 'ddwcsub_run_retry' ] );
 
 			// Orders: create on checkout, start/renew on payment, stop on cancel.
 			add_action( 'woocommerce_checkout_order_processed', [ $this, 'ddwcsub_order_processed' ] );
@@ -41,7 +40,6 @@ if ( ! class_exists( 'DDWCSUB_Common_Hooks' ) ) {
 			add_action( 'woocommerce_order_status_refunded', [ $this, 'ddwcsub_order_cancelled' ] );
 			add_action( 'woocommerce_payment_token_deleted', [ $this, 'ddwcsub_token_deleted' ] );
 			add_action( 'delete_user', [ $this, 'ddwcsub_user_deleted' ] );
-			add_action( 'woocommerce_admin_order_data_after_order_details', [ $this, 'ddwcsub_order_subscriptions_notice' ] );
 			add_action( 'woocommerce_order_details_before_order_table', [ $this, 'ddwcsub_order_subscriptions_notice' ] );
 
 			// Subscription events.

@@ -98,10 +98,4 @@ $ddwcsub_extras   = array_slice( explode( ' · ', DDWCSUB_Plan_Helper::describe(
 		</div>
 	</div>
 
-	<?php if ( 'ddwcsub_plan' === $name ) : // Once, in the Subscription tab; not repeated in every variation. ?>
-	<p class="ddwcsub-plans-footer description ddfw-upgrade-to-pro-tag-wrapper">
-		<?php esc_html_e( 'Want customers to choose weekly, monthly or yearly? Several plans per product come with Pro.', 'devdiggers-subscriptions-for-woocommerce' ); ?>
-		<?php echo wp_kses_post( ddfw_get_pro_tag() ); ?>
-	</p>
-	<?php endif; ?>
 </div>

@@ -68,12 +68,6 @@ if ( ! class_exists( 'DDWCSUB_Actions_Helper' ) ) {
 				'withdraw'       => [ 'active', 'past_due', 'on_hold', 'paused', 'pending_cancel' ],
 			];
 
-			$adapter = ddwcsub_payments()->get_for_subscription( $subscription );
-
-			if ( $adapter && method_exists( $adapter, 'locked_actions' ) && in_array( $action, $adapter->locked_actions( $subscription ), true ) ) {
-				return new WP_Error( 'ddwcsub_locked_by_gateway', __( 'Your card provider bills this subscription on a fixed schedule, so this change is not possible online. Please contact us.', 'devdiggers-subscriptions-for-woocommerce' ) );
-			}
-
 			if ( ! $subscription->has_status( $states[ $action ] ) ) {
 				return new WP_Error( 'ddwcsub_wrong_status', __( 'This change is not possible for the subscription right now.', 'devdiggers-subscriptions-for-woocommerce' ) );
 			}
