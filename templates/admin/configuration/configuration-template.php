@@ -298,6 +298,18 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 								],
 								$c
 							),
+							self::select(
+								'price_display',
+								__( 'Price display', 'devdiggers-subscriptions-for-woocommerce' ),
+								__( 'How subscription prices name the billing period on product pages, the shop, cart, checkout, My Account and emails. Longer periods keep their number, e.g. "every 3 months".', 'devdiggers-subscriptions-for-woocommerce' ),
+								[
+									'every' => __( '$99.00 every year', 'devdiggers-subscriptions-for-woocommerce' ),
+									'slash' => __( '$99.00 / year', 'devdiggers-subscriptions-for-woocommerce' ),
+									'per'   => __( '$99.00 per year', 'devdiggers-subscriptions-for-woocommerce' ),
+									'short' => __( '$99.00/yr', 'devdiggers-subscriptions-for-woocommerce' ),
+								],
+								$c
+							),
 							self::text( 'subscribe_label', __( 'Subscribe label', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Shown when a product has one plan.', 'devdiggers-subscriptions-for-woocommerce' ), $c ),
 							self::text( 'one_time_label', __( 'One-time label', 'devdiggers-subscriptions-for-woocommerce' ), __( 'The non-subscription option.', 'devdiggers-subscriptions-for-woocommerce' ), $c ),
 						],

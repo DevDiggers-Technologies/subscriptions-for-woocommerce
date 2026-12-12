@@ -127,8 +127,12 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 				return $html;
 			}
 
-			if ( 'subscription' === DDWCSUB_Plan_Helper::get_mode( $product ) && ! $product->is_type( 'variable' ) ) {
-				return '<span class="ddwcsub-price">' . wp_kses_post( wc_price( wc_get_price_to_display( $product, [ 'price' => DDWCSUB_Plan_Helper::get_price( $product, $plan ) ] ) ) ) . ' <span class="ddwcsub-price-period">' . esc_html( ddwcsub_period_label( $plan['period'], $plan['interval'] ) ) . '</span></span>';
+			if ( 'subscription' === DDWCSUB_Plan_Helper::get_mode( $product ) ) {
+				if ( $product->is_type( 'variable' ) ) {
+					return $this->variable_price_html( $product, $html );
+				}
+
+				return '<span class="ddwcsub-price">' . wp_kses_post( ddwcsub_price_with_period( wc_price( wc_get_price_to_display( $product, [ 'price' => DDWCSUB_Plan_Helper::get_price( $product, $plan ) ] ) ), $plan['period'], $plan['interval'], true ) ) . '</span>';
 			}
 
 			$best = DDWCSUB_Plan_Helper::get_savings_label( $product, $plan );
@@ -140,6 +144,50 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 					$best
 				)
 			) . '</span>' : '' );
+		}
+
+		/**
+		 * Price of a subscription-only variable product: "From $99.00 every year" (the cheapest variation with its
+		 * period), or just the price when every variation costs the same on the same schedule.
+		 *
+		 * @param \WC_Product_Variable $product Product.
+		 * @param string               $html WooCommerce price HTML, kept when no variation has a plan.
+		 * @return string
+		 */
+		protected function variable_price_html( $product, $html ) {
+			$lowest = null;
+			$prices = [];
+
+			// ponytail: loads every visible variation; fine for normal products, cache it if one has hundreds.
+			foreach ( array_keys( $product->get_variation_prices( true )['price'] ) as $variation_id ) {
+				$variation = wc_get_product( $variation_id );
+				$plan      = $variation ? DDWCSUB_Plan_Helper::get_plan( $variation ) : null;
+
+				if ( ! $plan ) {
+					continue;
+				}
+
+				$amount = (float) wc_get_price_to_display( $variation, [ 'price' => DDWCSUB_Plan_Helper::get_price( $variation, $plan ) ] );
+
+				$prices[ $amount . '|' . $plan['period'] . '|' . $plan['interval'] ] = true;
+
+				if ( null === $lowest || $amount < $lowest[0] ) {
+					$lowest = [ $amount, $plan ];
+				}
+			}
+
+			if ( ! $lowest ) {
+				return $html;
+			}
+
+			$price = ddwcsub_price_with_period( wc_price( $lowest[0] ), $lowest[1]['period'], $lowest[1]['interval'], true );
+
+			if ( count( $prices ) > 1 ) {
+				/* translators: %s: the lowest price with its period, e.g. "$99.00 every year" */
+				$price = sprintf( __( 'From %s', 'devdiggers-subscriptions-for-woocommerce' ), $price );
+			}
+
+			return '<span class="ddwcsub-price">' . wp_kses_post( $price ) . '</span>';
 		}
 
 		/**

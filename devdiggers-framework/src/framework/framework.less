@@ -401,58 +401,66 @@ body:has(.devdiggers-wrap) {
         grid-gap: 5px;
     }
 
+    // Inline notices: a tinted card with a colored icon and dark text. Solid color blocks with
+    // white text failed contrast (green 2.7:1, red 3:1) and shouted over the page; this keeps every
+    // type above 4.5:1. Warnings get their own amber instead of looking like info.
     .notice {
-        // --notice-bg: var(--ddfw-tab-background-color);
-        --notice-icon: '\e90e';
-        // --notice-border-color: #d2dbea;
-        // --notice-color: #4361c4;
-        // --notice-color: var(--ddfw-primary-color);
-        // --notice-color: var(--ddfw-primary-color);
-        --notice-color: #fff;
-        --notice-bg: var(--ddfw-primary-color);
+        --notice-accent: var(--ddfw-primary-color);
+        --notice-bg: color-mix(in srgb, var(--ddfw-primary-color) 6%, #fff);
+        --notice-border: color-mix(in srgb, var(--ddfw-primary-color) 22%, #fff);
+        --notice-color: #1f2937;
 
         position: relative;
-        padding: 16px 50px;
+        padding: 14px 48px;
         margin: 0 0 24px;
-        border-radius: 6px;
+        border: 1px solid var(--notice-border);
+        border-radius: 10px;
         background: var(--notice-bg);
         font-weight: 400;
         font-size: 14px;
+        line-height: 1.5;
         text-align: left;
         color: var(--notice-color);
-        // border: 1px solid var(--notice-border-color);
-        border: none;
+        box-shadow: none;
 
         &::before {
             font-family: 'dashicons';
-            content: '\f16d';
+            content: '\f348';
             position: absolute;
-            top: 50%;
-            left: 20px;
-            font-size: 18px;
+            top: 14px;
+            left: 16px;
+            font-size: 20px;
+            line-height: 21px;
             font-weight: 400;
-            transform: translateY(-50%);
+            color: var(--notice-accent);
         }
 
-        &.notice-success {
-            // --notice-bg: @greenBgColor;
-            --notice-icon: '\e921';
-            // --notice-color: @greenColor;
-            --notice-color: #fff;
-            --notice-bg: #00b27f;
+        &.notice-success,
+        &.updated {
+            --notice-accent: #16a34a;
+            --notice-bg: #f0fdf4;
+            --notice-border: #bbf7d0;
 
             &::before {
                 content: '\f12a';
             }
         }
 
-        &.notice-error {
-            // --notice-bg: @redBgColor;
-            --notice-icon: '\e923';
-            // --notice-border-color: #fff;
-            // --notice-color: @redColor;
-            --notice-color: #fff;
-            --notice-bg: #ff6154;
+        &.notice-error,
+        &.error {
+            --notice-accent: #dc2626;
+            --notice-bg: #fef2f2;
+            --notice-border: #fecaca;
+
+            &::before {
+                content: '\f153';
+            }
+        }
+
+        &.notice-warning {
+            --notice-accent: #b45309;
+            --notice-bg: #fffbeb;
+            --notice-border: #fde68a;
 
             &::before {
                 content: '\f534';
@@ -463,19 +471,34 @@ body:has(.devdiggers-wrap) {
             margin: 0;
             padding: 0;
             font-size: 14px;
+            line-height: 1.5;
             color: var(--notice-color) !important;
 
-            // Buttons keep their own colors: a white button with white text would be blank.
+            // Links read as links on every tint; buttons keep their own colors.
             a:not(.button) {
-                color: var(--notice-color) !important;
+                color: inherit !important;
+                font-weight: 500;
+                text-decoration: underline;
+                text-underline-offset: 2px;
             }
         }
 
+        p + p {
+            margin-top: 6px;
+        }
+
         .notice-dismiss {
-            padding: 17px;
-            color: var(--notice-color) !important;
+            top: 50%;
+            padding: 10px;
+            color: #6b7280 !important;
+            transform: translateY(-50%);
 
             &::before {
+                color: #6b7280 !important;
+            }
+
+            &:hover::before,
+            &:focus::before {
                 color: var(--notice-color) !important;
             }
         }
@@ -2821,8 +2844,9 @@ body:has(.devdiggers-wrap) {
 }
 
 // ===== Toast ( short success notices ) =====
-// A dark pill at the top centre, under the plugin header: it reads as a status from the
-// system rather than as content, and it never pushes the page down.
+// A dark card at the top center, under the plugin header: it reads as a status from the
+// system rather than as content, and it never pushes the page down. 12px corners rather than a
+// capsule, so a message that wraps to two lines still looks deliberate.
 .ddfw-toast-region {
     position: fixed;
     top: 104px;
@@ -2845,9 +2869,9 @@ body:has(.devdiggers-wrap) {
     display: flex;
     align-items: center;
     gap: 10px;
-    max-width: 520px;
-    padding: 8px 8px 8px 10px;
-    border-radius: 999px;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 10px 10px 10px 12px;
+    border-radius: 12px;
     background: #18181b;
     color: #fff;
     font-size: 14px;

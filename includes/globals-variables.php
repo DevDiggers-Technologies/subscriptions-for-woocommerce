@@ -24,6 +24,7 @@ $ddwcsub_defaults = [
 	'default_choice'             => 'one_time',
 	'subscribe_label'            => __( 'Subscribe & save', 'devdiggers-subscriptions-for-woocommerce' ),
 	'one_time_label'             => __( 'One-time purchase', 'devdiggers-subscriptions-for-woocommerce' ),
+	'price_display'              => 'every',
 	// Checkout.
 	'consent_required'           => 'yes',
 	'consent_text'               => '',

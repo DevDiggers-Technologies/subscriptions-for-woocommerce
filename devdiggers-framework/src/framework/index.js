@@ -342,9 +342,19 @@ window.ddfwInitializeUsersSelect2 = function(container = document) {
  *
  * @param {Element|Document} container View being initialised.
  */
+const ddfwNoticeText = notice => {
+    // Only the message: WordPress adds a "Dismiss this notice." button (screen-reader text) to dismissible notices.
+    const copy = notice.cloneNode(true);
+
+    copy.querySelectorAll('.notice-dismiss, .screen-reader-text').forEach(node => node.remove());
+
+    // A one-sentence status reads like a label ("Settings saved"), so its closing period goes.
+    return copy.textContent.replace(/\s+/g, ' ').trim().replace(/^([^.!?]+)\.$/, '$1');
+};
+
 const ddfwToastSuccessNotices = (container = document) => {
     const notices = [...container.querySelectorAll('.ddfw-template-wrapper .notice-success, .ddfw-template-wrapper .updated')]
-        .filter(notice => !notice.querySelector('a, button:not(.notice-dismiss), input, select, form') && notice.textContent.trim().length <= 120);
+        .filter(notice => !notice.querySelector('a, button:not(.notice-dismiss), input, select, form') && ddfwNoticeText(notice).length <= 120);
 
     if (!notices.length) {
         return;
@@ -365,7 +375,7 @@ const ddfwToastSuccessNotices = (container = document) => {
         const close = document.createElement('button');
         let timer;
 
-        text.textContent = notice.textContent.trim();
+        text.textContent = ddfwNoticeText(notice);
         close.type = 'button';
         close.className = 'ddfw-toast-close';
         close.setAttribute('aria-label', ddfwFrameworkObject.i18n.dismiss || 'Dismiss');
@@ -388,7 +398,9 @@ const ddfwToastSuccessNotices = (container = document) => {
         close.addEventListener('click', hide);
 
         notice.remove();
-        region.appendChild(toast);
+        // Next frame: a live region created in this same task is often not watched yet, so the
+        // screen reader would miss the message.
+        requestAnimationFrame(() => region.appendChild(toast));
         start();
     });
 };
