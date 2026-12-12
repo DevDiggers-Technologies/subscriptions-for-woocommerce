@@ -99,11 +99,12 @@ mark.ddwcsub-status.ddwcsub-status-expired { background: #f3f4f6; color: #4b5563
 
 // Select2 hides the original <select> with width:1px; the framework's select min-width undid that and the
 // hidden box pushed the subscription screen 220px wider than the window.
-select.select2-hidden-accessible { min-width: 0 !important; max-width: 1px !important; }
+// Scoped to the plugin's own screens: WooCommerce's product and order screens keep their own Select2 look.
+.devdiggers-wrap select.select2-hidden-accessible { min-width: 0 !important; max-width: 1px !important; }
 // Placeholder gray (#999) failed WCAG AA contrast (Select2's own rule is this specific).
-.select2-container--default .select2-selection--single .select2-selection__placeholder,
-.select2-container--default .select2-selection--multiple .select2-search__field::placeholder,
-.select2-container .select2-selection__placeholder { color: @muted; }
+.devdiggers-wrap .select2-container--default .select2-selection--single .select2-selection__placeholder,
+.devdiggers-wrap .select2-container--default .select2-selection--multiple .select2-search__field::placeholder,
+.devdiggers-wrap .select2-container .select2-selection__placeholder { color: @muted; }
 // Settings column: never wider than the space next to the tab list; wide tables scroll inside it.
 .ddfw-configuration-wrapper { min-width: 0; }
 // position:relative keeps absolutely positioned screen-reader labels inside the scroll box too.

@@ -242,7 +242,7 @@ if ( ! class_exists( 'DDFW_Plugin_Dashboard' ) ) {
 				return;
 			}
 
-			echo '<script type="speculationrules">' . wp_json_encode( $rules, JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
+			wp_print_inline_script_tag( wp_json_encode( $rules, JSON_UNESCAPED_SLASHES ), [ 'type' => 'speculationrules' ] );
 		}
 
 		/**

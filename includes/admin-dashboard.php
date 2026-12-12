@@ -279,13 +279,12 @@ if ( ! class_exists( 'DDWCSUB_Admin_Dashboard' ) ) {
 			$this->upgrade_card(
 				'reports.webp',
 				esc_html__( 'Know exactly how your subscription business grows', 'devdiggers-subscriptions-for-woocommerce' ),
-				esc_html__( 'The dashboard shows the last 30 days. Reports go deeper, so you can see what drives growth and what drives churn.', 'devdiggers-subscriptions-for-woocommerce' ),
+				esc_html__( 'The dashboard shows any date range you pick. Reports go deeper, so you can see what drives growth and what drives churn.', 'devdiggers-subscriptions-for-woocommerce' ),
 				[
-					esc_html__( 'MRR movement: new, expansion, contraction, churn and reactivation', 'devdiggers-subscriptions-for-woocommerce' ),
 					esc_html__( 'Cohort retention and net revenue retention', 'devdiggers-subscriptions-for-woocommerce' ),
-					esc_html__( 'Lifetime value, revenue per subscriber, recovered revenue and a revenue forecast', 'devdiggers-subscriptions-for-woocommerce' ),
-					esc_html__( 'Renewal health, top cancel reasons and saved cancellations', 'devdiggers-subscriptions-for-woocommerce' ),
-					esc_html__( 'Any date range, compare any two periods, filter by product and currency, CSV export', 'devdiggers-subscriptions-for-woocommerce' ),
+					esc_html__( 'Lifetime value, revenue per subscriber and a revenue forecast for the coming months', 'devdiggers-subscriptions-for-woocommerce' ),
+					esc_html__( 'Renewal health and cancellations saved by retention offers', 'devdiggers-subscriptions-for-woocommerce' ),
+					esc_html__( 'Compare any two periods and export to CSV', 'devdiggers-subscriptions-for-woocommerce' ),
 					esc_html__( 'Weekly summary email', 'devdiggers-subscriptions-for-woocommerce' ),
 				]
 			);
@@ -375,7 +374,7 @@ if ( ! class_exists( 'DDWCSUB_Admin_Dashboard' ) ) {
 					esc_html__( 'Wallet: refund renewals to store credit and let customers pay renewals from their wallet', 'devdiggers-subscriptions-for-woocommerce' ),
 					esc_html__( 'LoyaltyX: points on every renewal and points offers in the cancel flow', 'devdiggers-subscriptions-for-woocommerce' ),
 					esc_html__( 'Returns: send subscription returns and EU withdrawals through one flow', 'devdiggers-subscriptions-for-woocommerce' ),
-					esc_html__( 'REST API, webhooks and an MCP server for AI assistants', 'devdiggers-subscriptions-for-woocommerce' ),
+					esc_html__( 'REST API, webhooks and AI assistant (MCP) tools for your subscriptions', 'devdiggers-subscriptions-for-woocommerce' ),
 					esc_html__( 'More gateways: Square, Mollie, Razorpay and Wallet', 'devdiggers-subscriptions-for-woocommerce' ),
 				]
 			);

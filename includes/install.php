@@ -33,9 +33,9 @@ if ( ! class_exists( 'DDWCSUB_Install' ) ) {
 		 * @return void
 		 */
 		public static function ddwcsub_on_plugin_activation() {
-			if ( add_option( 'ddwcsub_installed_at', time() ) ) {
-				set_transient( 'ddfw_activation_redirect_dd-woocommerce-subscriptions', true, 30 );
-			}
+			// No redirect after activation: WordPress shows its usual "Plugin activated" screen. The setup wizard opens the
+			// first time the store opens the plugin's dashboard.
+			add_option( 'ddwcsub_installed_at', time() );
 
 			// The schema can only be created once WooCommerce is loaded (pages use its functions); install runs on init.
 			update_option( 'ddwcsub_run_install', 'yes' );
@@ -157,7 +157,6 @@ if ( ! class_exists( 'DDWCSUB_Install' ) ) {
 				order_id bigint(20) unsigned NOT NULL DEFAULT 0,
 				status varchar(20) NOT NULL DEFAULT 'claimed',
 				attempts smallint(5) unsigned NOT NULL DEFAULT 0,
-				next_retry_gmt datetime NULL DEFAULT NULL,
 				amount decimal(19,4) NOT NULL DEFAULT 0,
 				decline_code varchar(80) NOT NULL DEFAULT '',
 				decline_type varchar(20) NOT NULL DEFAULT '',
@@ -166,7 +165,7 @@ if ( ! class_exists( 'DDWCSUB_Install' ) ) {
 				updated_gmt datetime NOT NULL,
 				PRIMARY KEY  (id),
 				UNIQUE KEY sub_period (subscription_id,period_key),
-				KEY status_retry (status,next_retry_gmt),
+				KEY status (status),
 				KEY order_id (order_id),
 				KEY recovered (recovered,updated_gmt)
 				) $collate;

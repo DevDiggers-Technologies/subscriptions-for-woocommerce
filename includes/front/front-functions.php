@@ -1,7 +1,6 @@
 <?php
 /**
- * Front callbacks: product page, cart and checkout, My Account, the passwordless portal, signed email actions,
- * the cancellation page and the footer link.
+ * Front callbacks: product page, cart and checkout, My Account, the cancellation page and the footer link.
  *
  * @package DevDiggers Subscriptions for WooCommerce
  * @version 1.0.0
@@ -48,7 +47,7 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 		}
 
 		/**
-		 * Hidden fields every subscription form posts (action, subscription, channel, nonce).
+		 * Hidden fields every subscription form posts (action, subscription, nonce).
 		 *
 		 * @param DDWCSUB_Subscription $subscription Subscription.
 		 * @param string               $channel account.
@@ -57,10 +56,9 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 		 */
 		public static function form_fields( $subscription, $channel, $action ) {
 			printf(
-				'<input type="hidden" name="ddwcsub_do" value="%1$s" /><input type="hidden" name="ddwcsub_subscription" value="%2$d" /><input type="hidden" name="ddwcsub_channel" value="%3$s" />',
+				'<input type="hidden" name="ddwcsub_do" value="%1$s" /><input type="hidden" name="ddwcsub_subscription" value="%2$d" />',
 				esc_attr( $action ),
-				absint( $subscription->get_id() ),
-				esc_attr( $channel )
+				absint( $subscription->get_id() )
 			);
 			wp_nonce_field( 'ddwcsub_do_' . $subscription->get_id(), 'ddwcsub_nonce', false );
 		}
@@ -597,23 +595,22 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 				return;
 			}
 
-			$this->render_list( get_current_user_id(), '', 'account' );
+			$this->render_list( get_current_user_id(), 'account' );
 		}
 
 		/**
 		 * List of a customer's subscriptions.
 		 *
 		 * @param int    $user_id User ID.
-		 * @param string $email Magic-link email.
 		 * @param string $channel account.
 		 * @return void
 		 */
-		protected function render_list( $user_id, $email, $channel ) {
+		protected function render_list( $user_id, $channel ) {
 			$rows = ddwcsub_subscriptions()->query(
 				[
 					'owner'    => [
 						'user_id' => $user_id,
-						'email'   => $email,
+						'email'   => '',
 					],
 					'per_page' => 100,
 					'orderby'  => 'id',
@@ -786,7 +783,6 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 
 			switch ( $do ) {
 				case 'cancel':
-				case 'cancel_continue':
 					$reason = isset( $_POST['ddwcsub_reason'] ) ? sanitize_key( wp_unslash( $_POST['ddwcsub_reason'] ) ) : '';
 					$result = ddwcsub_actions()->run( $subscription, 'cancel', [ 'reason' => $reason ], $context );
 
@@ -1281,7 +1277,7 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 						'ddwcsub-msg'       => $key,
 						'ddwcsub-msg-nonce' => wp_create_nonce( 'ddwcsub_msg_' . $key ),
 					],
-					remove_query_arg( [ 'ddwcsub-msg', 'ddwcsub-msg-nonce', 'ddwcsub-view', 'ddwcsub-view-nonce', 'ddwcsub-reason', 'ddwcsub-login', 'ddwcsub-action', 'ddwcsub-sig', 'ddwcsub-exp', 'ddwcsub-step', 'ddwcsub-key', 'ddwcsub-cc-nonce' ], $url )
+					remove_query_arg( [ 'ddwcsub-msg', 'ddwcsub-msg-nonce', 'ddwcsub-view', 'ddwcsub-view-nonce', 'ddwcsub-reason', 'ddwcsub-step', 'ddwcsub-key', 'ddwcsub-cc-nonce' ], $url )
 				)
 			);
 			exit;
@@ -1310,7 +1306,7 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 			if ( is_array( $message ) ) {
 				delete_transient( 'ddwcsub_msg_' . $key );
 				$printed = true;
-				printf( '<div class="ddwcsub-ui"><p class="ddwcsub-notice %1$s" role="%2$s">%3$s</p></div>', $message['error'] ? 'ddwcsub-notice-error' : 'ddwcsub-notice-success', $message['error'] ? 'alert' : 'status', esc_html( $message['message'] ) );
+				printf( '<div class="ddwcsub-ui"><p class="ddwcsub-notice %1$s" role="%2$s">%3$s</p></div>', esc_attr( $message['error'] ? 'ddwcsub-notice-error' : 'ddwcsub-notice-success' ), esc_attr( $message['error'] ? 'alert' : 'status' ), esc_html( $message['message'] ) );
 			}
 		}
 

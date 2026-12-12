@@ -499,7 +499,7 @@ if ( ! class_exists( 'DDWCSUB_Admin_Functions' ) ) {
 		public function ddwcsub_wc_withdrawal_notice() {
 			$screen = get_current_screen();
 
-			if ( ! $screen || ! preg_match( '/ddwcsub|wc-settings|plugins|dashboard/', $screen->id ) || 'yes' !== $this->ddwcsub_configuration['withdrawal_enabled'] || ddwcsub_returns_handles_withdrawal() ) {
+			if ( ! $screen || ! preg_match( '/ddwcsub|wc-settings/', $screen->id ) || 'yes' !== $this->ddwcsub_configuration['withdrawal_enabled'] || ddwcsub_returns_handles_withdrawal() ) {
 				return;
 			}
 
@@ -532,22 +532,12 @@ if ( ! class_exists( 'DDWCSUB_Admin_Functions' ) ) {
 		}
 
 		/**
-		 * The email object of a type, from the request (Preview and Send test). Stops on a bad nonce or capability.
+		 * The email object of a type (Preview and Send test). The callers check the nonce and capability first.
 		 *
-		 * @param string $action Nonce action prefix.
+		 * @param string $type Email type.
 		 * @return \DDWCSubscriptions\Includes\Emails\DDWCSUB_Email
 		 */
-		protected function requested_email( $action ) {
-			$type = isset( $_REQUEST['type'] ) ? sanitize_key( wp_unslash( $_REQUEST['type'] ) ) : '';
-
-			if ( ! isset( $_REQUEST['ddwcsub_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['ddwcsub_nonce'] ) ), $action . $type ) ) {
-				wp_die( esc_html__( 'The link expired. Go back and try again.', 'devdiggers-subscriptions-for-woocommerce' ), '', [ 'response' => 403 ] );
-			}
-
-			if ( ! current_user_can( 'manage_woocommerce' ) ) {
-				wp_die( esc_html__( 'You are not allowed to manage emails.', 'devdiggers-subscriptions-for-woocommerce' ), '', [ 'response' => 403 ] );
-			}
-
+		protected function requested_email( $type ) {
 			$emails = WC()->mailer()->get_emails();
 			$key    = 'DDWCSUB_Email_' . $type;
 
@@ -564,7 +554,17 @@ if ( ! class_exists( 'DDWCSUB_Admin_Functions' ) ) {
 		 * @return void
 		 */
 		public function ddwcsub_email_preview() {
-			$email = $this->requested_email( 'ddwcsub_email_preview_' );
+			$type = isset( $_REQUEST['type'] ) ? sanitize_key( wp_unslash( $_REQUEST['type'] ) ) : '';
+
+			if ( ! isset( $_REQUEST['ddwcsub_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['ddwcsub_nonce'] ) ), 'ddwcsub_email_preview_' . $type ) ) {
+				wp_die( esc_html__( 'The link expired. Go back and try again.', 'devdiggers-subscriptions-for-woocommerce' ), '', [ 'response' => 403 ] );
+			}
+
+			if ( ! current_user_can( 'manage_woocommerce' ) ) {
+				wp_die( esc_html__( 'You are not allowed to manage emails.', 'devdiggers-subscriptions-for-woocommerce' ), '', [ 'response' => 403 ] );
+			}
+
+			$email = $this->requested_email( $type );
 
 			$email->prepare_sample();
 			nocache_headers();
@@ -584,7 +584,17 @@ if ( ! class_exists( 'DDWCSUB_Admin_Functions' ) ) {
 		 * @return void
 		 */
 		public function ddwcsub_email_test() {
-			$email = $this->requested_email( 'ddwcsub_email_test_' );
+			$type = isset( $_REQUEST['type'] ) ? sanitize_key( wp_unslash( $_REQUEST['type'] ) ) : '';
+
+			if ( ! isset( $_REQUEST['ddwcsub_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['ddwcsub_nonce'] ) ), 'ddwcsub_email_test_' . $type ) ) {
+				wp_die( esc_html__( 'The link expired. Go back and try again.', 'devdiggers-subscriptions-for-woocommerce' ), '', [ 'response' => 403 ] );
+			}
+
+			if ( ! current_user_can( 'manage_woocommerce' ) ) {
+				wp_die( esc_html__( 'You are not allowed to manage emails.', 'devdiggers-subscriptions-for-woocommerce' ), '', [ 'response' => 403 ] );
+			}
+
+			$email = $this->requested_email( $type );
 			$to    = wp_get_current_user()->user_email;
 
 			$email->prepare_sample();

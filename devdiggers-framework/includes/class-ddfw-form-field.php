@@ -74,7 +74,7 @@ if ( ! class_exists( 'DDFW_Form_Field' ) ) {
 			if ( ! empty( $args[ 'name' ] ) ) {
 				$name = $args[ 'name' ];
 			} else {
-				$name = '_' . str_replace( '-', '_', $args[ 'id' ] );
+				$name = str_replace( '-', '_', $args[ 'id' ] );
 			}
 
 			if ( empty( $args[ 'checkbox_label' ] ) ) {
@@ -477,7 +477,7 @@ if ( ! class_exists( 'DDFW_Form_Field' ) ) {
 						if ( ! empty( $args['columns'] ) ) {
 							foreach ( $args['columns'] as $column ) {
 								if ( empty( $column[ 'name' ] ) ) {
-									$column[ 'name' ] = '_' . str_replace( '-', '_', $column[ 'id' ] ?? uniqid() );
+									$column[ 'name' ] = str_replace( '-', '_', $column[ 'id' ] ?? uniqid() );
 								}
 								$wrapper = ! empty( $column['wrapper'] ) ? $column['wrapper'] : 'span'; ?>
 								<<?php echo esc_attr( $wrapper ); ?>>

@@ -641,7 +641,7 @@ if ( ! class_exists( 'DDWCSUB_Actions_Helper' ) ) {
 					continue;
 				}
 
-				// A swap, switch or frequency change after the announcement set a newer price: it wins. Changes
+				// A price edited after the announcement is newer: it wins. Changes
 				// announced before this check existed carry no base and apply as before.
 				if ( isset( $base[ $item_id ] ) && $base[ $item_id ] !== $this->price_change_fingerprint( $item ) ) {
 					++$kept;

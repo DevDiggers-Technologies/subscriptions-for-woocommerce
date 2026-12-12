@@ -3,7 +3,7 @@
  * Dashboard helper: subscription analytics (MRR, churn, new, status mix, upcoming renewals, revenue charts).
  *
  * Every method takes plain arguments (UTC "Y-m-d H:i:s" strings, day counts, subscription IDs) and never reads the
- * request, so the same numbers feed the screen, the CSV export and the tests. "Now" is always ddwcsub_now().
+ * request, so the same numbers feed the screen and the tests. "Now" is always ddwcsub_now().
  * Paying subscriptions are those in active, past_due or pending_cancel, past any free trial.
  *
  * Built for stores with millions of subscriptions and orders: every figure is an indexed SQL aggregate (or a stream
@@ -56,7 +56,7 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 		protected $cache = [];
 
 		/**
-		 * Segment every query is narrowed to: one currency and/or one product (set by the reports).
+		 * Segment every query is narrowed to: one currency and/or one product (the dashboard filters).
 		 *
 		 * @var array
 		 */
@@ -155,9 +155,11 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 		 * @param string $column Trusted column holding a subscription ID ("s.id", "subscription_id" …).
 		 * @param array  $ids Subscription IDs (empty = all).
 		 * @param string $currency_column Trusted currency column on the same row, '' to look it up.
+		 * @param string $product_column Trusted product column on the same row (the revenue ledger's per-product split),
+		 *                               '' to match subscriptions that hold the product.
 		 * @return array [ sql starting with " AND", values ]
 		 */
-		protected function scope( $column, $ids = [], $currency_column = '' ) {
+		protected function scope( $column, $ids = [], $currency_column = '', $product_column = '' ) {
 			global $wpdb;
 
 			list( $sql, $values ) = $this->ids_where( $ids, $column );
@@ -167,7 +169,10 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 				$values[] = $this->segment['currency'];
 			}
 
-			if ( $this->segment['product'] ) {
+			if ( $this->segment['product'] && $product_column ) {
+				$sql     .= " AND {$product_column} = %d";
+				$values[] = $this->segment['product'];
+			} elseif ( $this->segment['product'] ) {
 				$sql     .= " AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}ddwcsub_subscription_items si WHERE si.subscription_id = {$column} AND si.type = 'line' AND ( si.product_id = %d OR si.variation_id = %d ) )";
 				$values[] = $this->segment['product'];
 				$values[] = $this->segment['product'];
@@ -184,28 +189,6 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 		 */
 		protected function monthly_sql( $alias = 's' ) {
 			return "( {$alias}.recurring_total * 30.4375 / ( CASE {$alias}.billing_period WHEN 'day' THEN 1 WHEN 'week' THEN 7 WHEN 'year' THEN 365.25 ELSE 30.4375 END * GREATEST( 1, {$alias}.billing_interval ) ) )";
-		}
-
-		/**
-		 * SQL that joins each subscription's line item weights as `t` (w = Σ price × quantity, c = lines), for share_sql().
-		 *
-		 * @param string $column Trusted subscription ID column to join on.
-		 * @return string
-		 */
-		protected function weights_join( $column = 's.id' ) {
-			global $wpdb;
-
-			return "JOIN ( SELECT subscription_id, SUM( GREATEST( 0, price * quantity ) ) AS w, COUNT(*) AS c FROM {$wpdb->prefix}ddwcsub_subscription_items WHERE type = 'line' GROUP BY subscription_id ) t ON t.subscription_id = {$column}";
-		}
-
-		/**
-		 * SQL for the share of a subscription's revenue that one line item `i` carries (by price, equal when all are 0).
-		 * Needs weights_join().
-		 *
-		 * @return string
-		 */
-		protected function share_sql() {
-			return 'IF( t.w > 0, GREATEST( 0, i.price * i.quantity ) / t.w, 1 / t.c )';
 		}
 
 		/**
@@ -252,7 +235,7 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 		}
 
 		/**
-		 * The store's UTC offset now, in seconds (month buckets of cohorts and the forecast use it).
+		 * The store's UTC offset now, in seconds (upcoming renewals group by store-local day with it).
 		 *
 		 * @return int
 		 */
@@ -512,53 +495,40 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 		/**
 		 * Scheduled charges of every subscription in some statuses whose next payment is before $until_ts, as groups that
 		 * share a schedule: same period, interval, anchor day, store-local day of the next payment, end day and renewals
-		 * left. A group's charges fall on the same days, so the forecast steps a few thousand schedules at most, however
-		 * many subscriptions the store has. Within a group times of day can differ by hours, never by days.
+		 * left. A group's charges fall on the same days, so the upcoming total steps a few thousand schedules at most,
+		 * however many subscriptions the store has. Within a group times of day can differ by hours, never by days.
 		 *
 		 * @param array $statuses Statuses.
 		 * @param int   $from_ts Count charges from.
 		 * @param int   $until_ts Count charges until.
 		 * @param array $ids Limit to these subscription IDs (tests, segments).
-		 * @param int[] $products Group per product too, for these products only (each subscription's amount split
-		 *                        over its products by price).
-		 * @return array List of [ dates, count, amount, trial (count and amount in a trial now), product ].
+		 * @return array List of [ dates, count, amount ].
 		 */
-		protected function schedule_groups( $statuses, $from_ts, $until_ts, $ids = [], $products = [] ) {
+		protected function schedule_groups( $statuses, $from_ts, $until_ts, $ids = [] ) {
 			global $wpdb;
 
 			list( $where, $values ) = $this->scope( 's.id', $ids, 's.currency' );
 
-			$offset     = $this->offset();
-			$products   = array_values( array_filter( array_map( 'absint', (array) $products ) ) );
-			$by_product = (bool) $products;
-			$product    = $by_product ? 'i.product_id' : '0';
-			$count      = $by_product ? 'COUNT( DISTINCT s.id )' : 'COUNT(*)';
-			$amount     = $by_product ? 's.recurring_total * ' . $this->share_sql() : 's.recurring_total';
-			$join       = $by_product ? "JOIN {$wpdb->prefix}ddwcsub_subscription_items i ON i.subscription_id = s.id AND i.type = 'line' AND i.product_id IN (" . implode( ',', $products ) . ') ' . $this->weights_join() : '';
-
-			$sql = "SELECT {$product} AS product_id, s.billing_period AS period, s.billing_interval AS interval_n, IFNULL( a.meta_value, 0 ) AS anchor,
+			$offset = $this->offset();
+			$sql    = "SELECT s.billing_period AS period, s.billing_interval AS interval_n, IFNULL( a.meta_value, 0 ) AS anchor,
 					DATE( DATE_ADD( s.next_payment_gmt, INTERVAL {$offset} SECOND ) ) AS pay_day, MIN( s.next_payment_gmt ) AS first_next,
 					IF( s.max_renewals > 0, GREATEST( 0, CAST( s.max_renewals AS SIGNED ) - CAST( s.renewal_count AS SIGNED ) ), -1 ) AS lft,
-					MIN( s.end_gmt ) AS end_gmt, s.trial_end_gmt IS NOT NULL AND s.trial_end_gmt > %s AS trial,
-					{$count} AS n, SUM( {$amount} ) AS amount
+					MIN( s.end_gmt ) AS end_gmt, COUNT(*) AS n, SUM( s.recurring_total ) AS amount
 				FROM {$wpdb->prefix}ddwcsub_subscriptions s
-				{$join}
 				LEFT JOIN {$wpdb->prefix}ddwcsub_subscriptionmeta a ON a.ddwcsub_subscription_id = s.id AND a.meta_key = '_anchor_day'
 				WHERE s.status IN (" . implode( ',', array_fill( 0, count( $statuses ), '%s' ) ) . ") AND s.next_payment_gmt IS NOT NULL AND s.next_payment_gmt <= %s{$where}
-				GROUP BY product_id, period, interval_n, anchor, pay_day, lft, DATE( DATE_ADD( s.end_gmt, INTERVAL {$offset} SECOND ) ), trial";
+				GROUP BY period, interval_n, anchor, pay_day, lft, DATE( DATE_ADD( s.end_gmt, INTERVAL {$offset} SECOND ) )";
 
 			$groups = [];
 
-			foreach ( $this->results( $sql, array_merge( [ ddwcsub_gmt() ], $statuses, [ ddwcsub_gmt( $until_ts ) ], $values ) ) as $row ) {
+			foreach ( $this->results( $sql, array_merge( $statuses, [ ddwcsub_gmt( $until_ts ) ], $values ) ) as $row ) {
 				$dates = $this->schedule_dates( $row['first_next'], $row['period'], $row['interval_n'], absint( $row['anchor'] ), (int) $row['lft'] < 0 ? PHP_INT_MAX : (int) $row['lft'], ddwcsub_ts( $row['end_gmt'] ), $from_ts, $until_ts );
 
 				if ( $dates ) {
 					$groups[] = [
-						'dates'   => $dates,
-						'count'   => (int) $row['n'],
-						'amount'  => (float) $row['amount'],
-						'trial'   => (bool) $row['trial'],
-						'product' => (int) $row['product_id'],
+						'dates'  => $dates,
+						'count'  => (int) $row['n'],
+						'amount' => (float) $row['amount'],
 					];
 				}
 			}
@@ -636,20 +606,20 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 		 * @param string $from From (UTC).
 		 * @param string $to To (UTC).
 		 * @param array  $ids Limit to these subscription IDs (tests, segments).
-		 * @return array Rows: date, parent, renewal, switch.
+		 * @return array Rows: date, parent, renewal.
 		 */
 		public function get_revenue_series( $from, $to, $ids = [] ) {
-			list( $where, $values ) = $this->scope( 'v.subscription_id', $ids, 'v.currency' );
+			// One product: only its share of each order (orders are split over their products by line total).
+			list( $where, $values ) = $this->scope( 'v.subscription_id', $ids, 'v.currency', 'v.product_id' );
 
 			$series = [
 				'parent'  => [],
 				'renewal' => [],
-				'switch'  => [],
 			];
 			$size   = $this->slot_size();
 
 			foreach ( $this->results( 'SELECT ' . $this->slot_sql( 'v.paid_gmt' ) . ' AS slot, v.type, SUM( v.net ) AS net FROM ' . DDWCSUB_Revenue_Helper::table() . " v WHERE v.paid_gmt BETWEEN %s AND %s{$where} GROUP BY slot, v.type", array_merge( [ $from, $to ], $values ) ) as $row ) {
-				$key  = isset( $series[ $row['type'] ] ) ? $row['type'] : 'renewal';
+				$key  = 'parent' === $row['type'] ? 'parent' : 'renewal'; // Plan change and prepaid orders count as renewals.
 				$date = wp_date( 'Y-m-d H:i:s', (int) $row['slot'] * $size );
 
 				$series[ $key ][ $date ] = ( isset( $series[ $key ][ $date ] ) ? $series[ $key ][ $date ] : 0 ) + (float) $row['net'];
@@ -736,6 +706,93 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 				'churn_rate' => $this->get_churn_rate( $from, $to, $ids ),
 				'upcoming'   => $this->get_upcoming( 30, $ids ),
 			];
+		}
+
+		/**
+		 * MRR movement in a range: change of monthly recurring revenue per type (new, expansion, contraction, churn,
+		 * reactivation), from the MRR event log.
+		 *
+		 * @param string $from From (UTC).
+		 * @param string $to To (UTC).
+		 * @return array type => change (churn and contraction negative).
+		 */
+		public function get_mrr_movement( $from, $to ) {
+			list( $where, $values ) = $this->scope( 'e.subscription_id', [], 'e.currency' );
+
+			$movement = array_fill_keys( [ 'new', 'expansion', 'reactivation', 'contraction', 'churn' ], 0.0 );
+
+			foreach ( $this->results( 'SELECT e.type, SUM( e.mrr_after - e.mrr_before ) AS amount FROM ' . DDWCSUB_MRR_Helper::table() . " e WHERE e.created_gmt BETWEEN %s AND %s{$where} GROUP BY e.type", array_merge( [ $from, $to ], $values ) ) as $row ) {
+				if ( isset( $movement[ $row['type'] ] ) ) {
+					$movement[ $row['type'] ] = (float) $row['amount'];
+				}
+			}
+
+			return $movement;
+		}
+
+		/**
+		 * Why subscriptions ended in a range: the customer's cancel reason, failed payment or end of term, most common
+		 * first.
+		 *
+		 * @param string $from From (UTC).
+		 * @param string $to To (UTC).
+		 * @return array reason => count.
+		 */
+		public function get_churn_reasons( $from, $to ) {
+			list( $where, $values ) = $this->scope( 'e.subscription_id', [], 'e.currency' );
+
+			$reasons = [];
+
+			foreach ( $this->results( 'SELECT e.reason, COUNT(*) AS n FROM ' . DDWCSUB_MRR_Helper::table() . " e WHERE e.type = 'churn' AND e.created_gmt BETWEEN %s AND %s{$where} GROUP BY e.reason ORDER BY n DESC", array_merge( [ $from, $to ], $values ) ) as $row ) {
+				$reasons[ (string) $row['reason'] ] = (int) $row['n'];
+			}
+
+			return $reasons;
+		}
+
+		/**
+		 * Renewals paid in a range after a failed attempt: how many and how much.
+		 *
+		 * @param string $from From (UTC).
+		 * @param string $to To (UTC).
+		 * @return array count, amount.
+		 */
+		public function get_recovered( $from, $to ) {
+			global $wpdb;
+
+			list( $where, $values ) = $this->scope( 'r.subscription_id' );
+
+			$row = $this->results( "SELECT COUNT(*) AS n, SUM( r.amount ) AS amount FROM {$wpdb->prefix}ddwcsub_renewals r WHERE r.recovered = 1 AND r.status = 'succeeded' AND r.updated_gmt BETWEEN %s AND %s{$where}", array_merge( [ $from, $to ], $values ) );
+
+			return [
+				'count'  => isset( $row[0] ) ? (int) $row[0]['n'] : 0,
+				'amount' => isset( $row[0] ) ? (float) $row[0]['amount'] : 0.0,
+			];
+		}
+
+		/**
+		 * Narrow every following query to one currency and/or one product ('' / 0 = all).
+		 *
+		 * @param string $currency Currency code.
+		 * @param int    $product Product or variation ID.
+		 * @return void
+		 */
+		public function set_segment( $currency = '', $product = 0 ) {
+			$this->segment = [
+				'currency' => (string) $currency,
+				'product'  => absint( $product ),
+			];
+		}
+
+		/**
+		 * Currencies the store has subscriptions in, for the currency filter.
+		 *
+		 * @return string[]
+		 */
+		public function get_currency_options() {
+			global $wpdb;
+
+			return wp_list_pluck( $this->results( "SELECT DISTINCT currency FROM {$wpdb->prefix}ddwcsub_subscriptions WHERE currency <> '' ORDER BY currency ASC", [] ), 'currency' );
 		}
 
 		/**

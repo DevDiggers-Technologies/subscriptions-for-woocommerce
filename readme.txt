@@ -5,7 +5,7 @@ Author: DevDiggers
 Author URI: https://devdiggers.com/
 Tags: subscriptions, recurring payments, subscribe and save, woocommerce subscriptions, recurring billing
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 9.0
 WC tested up to: 11.3
@@ -111,7 +111,8 @@ All emails are WooCommerce emails, so they use your email template and can be ed
 
 The dashboard shows how your subscription business is doing without exporting anything.
 
-* MRR, ARR, active subscriptions, new subscriptions and churn for the last 30 days
+* MRR, ARR, active subscriptions, new subscriptions and churn for any date range you pick, for one product or currency or all
+* MRR movement (new, expansion, reactivation, contraction, churn), why subscriptions ended, and revenue recovered from failed payments
 * Revenue chart and new vs churned chart
 * Status mix and upcoming renewals
 
@@ -126,7 +127,7 @@ The dashboard shows how your subscription business is doing without exporting an
 
 = Free vs Pro =
 
-The free version covers everything a store needs to sell subscriptions and keep them renewing: a subscription plan on every product and variation, Stripe and PayPal recurring payments, failed payment emails, address, card and cancel in My Account, legal cancellation tools and a 30-day dashboard. **[DevDiggers Subscriptions for WooCommerce Pro](https://devdiggers.com/product/woocommerce-subscriptions-plugin/)** is for stores that want customers to stay longer and spend more per subscription.
+The free version covers everything a store needs to sell subscriptions and keep them renewing: a subscription plan on every product and variation, Stripe and PayPal recurring payments, failed payment emails, address, card and cancel in My Account, legal cancellation tools and a dashboard for any date range, product or currency. **[DevDiggers Subscriptions for WooCommerce Pro](https://devdiggers.com/product/woocommerce-subscriptions-plugin/)** is for stores that want customers to stay longer and spend more per subscription.
 
 === More plan options (Pro) ===
 
@@ -154,13 +155,13 @@ The free version covers everything a store needs to sell subscriptions and keep 
 
 === Reports and tools (Pro) ===
 
-* MRR movement, cohort retention, net revenue retention and saved cancellations
-* Lifetime value, revenue per subscriber, recovered revenue and a revenue forecast
-* Renewal health and top cancellation reasons
-* Any date range, period comparison and CSV export (the free dashboard shows the last 30 days)
+* Cohort retention, net revenue retention and cancellations saved by retention offers
+* Lifetime value, revenue per subscriber and a revenue forecast for the coming months
+* Renewal health
+* Side by side comparison of any two periods, and CSV export
 * Add subscriptions manually, edit a subscription's products and quantities, and bulk actions on the subscriptions list
 * Migration from other subscription plugins
-* REST API, webhooks and AI assistant (MCP) access
+* REST API, webhooks and AI assistant (MCP) tools for your subscriptions
 * Square, Mollie, Razorpay and Wallet gateways
 * Wallet, LoyaltyX points and Returns integrations, plus a weekly summary email
 
@@ -194,7 +195,7 @@ This plugin connects to the services below.
 
 * What it is: A read only API on devdiggers.com that returns the public list of DevDiggers extensions.
 * What it is used for: Showing available DevDiggers extensions on the Extensions admin page.
-* When data is sent: Only when a logged in administrator opens the Extensions admin page. The response is cached for 24 hours.
+* When data is sent: Only after an administrator clicks the button on the Extensions admin page that agrees to load the list. Nothing is requested before that, and the same page can withdraw the agreement. The response is cached for 24 hours.
 * What data is sent: A standard outbound HTTP request only, meaning your server's IP address and a plugin user agent string. The page also loads each listed extension's image from devdiggers.com in the administrator's browser.
 * Endpoint: https://devdiggers.com/wp-json/ddwcs/v1/plugins
 
@@ -207,16 +208,6 @@ This plugin connects to the services below.
 * Endpoint: https://devdiggers.com/?fluentcrm=1&route=contact
 
 Services 3 and 4 are provided by DevDiggers. By using them you agree to the DevDiggers Terms and Conditions (https://devdiggers.com/terms-and-conditions/) and Privacy Policy (https://devdiggers.com/privacy-policy/).
-
-**5. Gravatar (avatar images)**
-
-* What it is: Gravatar, the avatar service operated by Automattic.
-* What it is used for: WordPress core's `get_avatar_url()` shows the logged in administrator's avatar in the plugin dashboard header.
-* When data is sent: Only when a logged in administrator opens the plugin dashboard and avatars are enabled under Settings > Discussion.
-* What data is sent: A hash of the administrator's email address inside the image URL, plus the usual request data such as IP address and user agent.
-* Endpoint: https://secure.gravatar.com/avatar/
-* Terms of Service: https://automattic.com/tos/
-* Privacy Policy: https://automattic.com/privacy/
 
 This plugin contains no licence checks, no update checks and no telemetry.
 
@@ -234,7 +225,7 @@ What is where:
 To build the assets from source, run these in the plugin folder, then again in `devdiggers-framework`:
 
 1. `npm install` to install the build dependencies listed in `package.json`.
-2. `npm run build` to compile the production assets into `assets/js` and `assets/css`.
+2. `npm run build` to compile the production assets into `assets/js` and `assets/css`. In the plugin folder this also refreshes the translation files with scripts from the `bin/` folder of the GitHub repository; from the zip alone, run `npx cross-env NODE_ENV=production webpack` instead.
 
 Two third party libraries used by the admin screens ship unmodified under the MIT licence inside `devdiggers-framework/assets/js/`: Chart.js (https://www.chartjs.org) and Select2 (https://select2.org).
 
@@ -242,7 +233,7 @@ Two third party libraries used by the admin screens ship unmodified under the MI
 
 1. In your WordPress admin go to Plugins > Add New and search for "DevDiggers Subscriptions for WooCommerce".
 2. Click Install Now, then Activate. WooCommerce must be active.
-3. The setup wizard opens. Choose your defaults, or skip it and come back later from DevDiggers Plugins > Subscriptions.
+3. Open DevDiggers Plugins > Subscriptions. The setup wizard opens the first time: choose your defaults, or skip it.
 4. Edit a product, tick Subscription in the Product data box and set the billing period and price.
 5. For automatic renewals, activate WooCommerce Stripe Payment Gateway or WooCommerce PayPal Payments and allow saved payment methods.
 

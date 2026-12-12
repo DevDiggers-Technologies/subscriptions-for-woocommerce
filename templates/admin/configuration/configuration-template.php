@@ -291,7 +291,7 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 							self::select(
 								'default_choice',
 								__( 'Selected by default', 'devdiggers-subscriptions-for-woocommerce' ),
-								__( 'Which option is preselected on products that offer both. Subscription-only products always preselect the first plan.', 'devdiggers-subscriptions-for-woocommerce' ),
+								__( 'Which option is preselected on products that offer both. Subscription-only products always preselect their plan.', 'devdiggers-subscriptions-for-woocommerce' ),
 								[
 									'one_time'  => __( 'One-time purchase', 'devdiggers-subscriptions-for-woocommerce' ),
 									'subscribe' => __( 'Subscribe & save', 'devdiggers-subscriptions-for-woocommerce' ),
@@ -445,7 +445,7 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 					[
 						'header' => [
 							'heading'     => __( 'Reasons', 'devdiggers-subscriptions-for-woocommerce' ),
-							'description' => __( 'The reasons customers choose from when they cancel. Answers show on the dashboard. Drag to reorder.', 'devdiggers-subscriptions-for-woocommerce' ),
+							'description' => __( 'The reasons customers choose from when they cancel. Answers show on the dashboard under Why subscriptions ended. Drag to reorder.', 'devdiggers-subscriptions-for-woocommerce' ),
 						],
 						'render' => [ __CLASS__, 'render_reasons' ],
 					],
@@ -489,7 +489,6 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 						[
 							esc_html__( 'Automatic payment retries on your own schedule, such as 1, 3, 5 and 7 days', 'devdiggers-subscriptions-for-woocommerce' ),
 							esc_html__( 'Card expiry warnings before the next renewal', 'devdiggers-subscriptions-for-woocommerce' ),
-							esc_html__( 'Recovered revenue on the dashboard', 'devdiggers-subscriptions-for-woocommerce' ),
 						]
 					),
 				],

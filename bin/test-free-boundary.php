@@ -74,8 +74,8 @@ foreach ( [ '_ddwcsub_plans', 'get_plans(', 'MAX_PLANS', 'ddwcsub-plan-add' ] as
 }
 
 // 6. Coupons discount the first payment or every renewal (a count of renewals is Pro); no switch proration maths; the
-// dashboard window is fixed (any date range is a Pro report); editing a subscription's products is Pro; pause, retry schedules, LTV, renewal health, cancel reasons and the dashboard CSV are Pro.
-foreach ( [ 'renewals_count', 'consume_adjustments', "'limited'", 'function prorate(', 'function add_fee(', 'get_date_range(', "'add_item'", "'remove_item'", 'function change_quantity(', 'function delete_item(', "=> 'allow_pause'", "configuration['max_pause_cycles']", "configuration['cutoff_days']", "'ddwcsub_allow_pause'", 'ddwcsub_cycles', 'function get_ltv(', 'function get_arps(', 'function get_recovered(', 'function get_renewal_health(', 'function get_cancel_reasons(', 'function get_csv_rows(', 'ddwcsub_export_dashboard', 'function pause(', 'function resume(', 'resume_paused', "'retry_schedule'", '_prepaid_cycles', '_offer_discount', "'-locked-'", 'disabled="disabled"', 'queue_retries', 'ddwcsub_retry_renewal', 'function next_retry(', "add_filter( 'the_title'" ] as $needle ) {
+// dashboard date filter stays on (every range is Free); editing a subscription's products is Pro; pause, retry schedules, LTV, renewal health and the dashboard CSV are Pro.
+foreach ( [ 'renewals_count', 'consume_adjustments', "'limited'", 'function prorate(', 'function add_fee(', "'show_date_filter' => false", 'function weights_join(', 'function share_sql(', "'cancel_continue'", 'name="ddwcsub_channel"', 'Magic-link', 'passwordless portal', 'ddwcsub-pro-product-features', 'ddfw_activation_redirect_', "'add_item'", "'remove_item'", 'function change_quantity(', 'function delete_item(', "=> 'allow_pause'", "configuration['max_pause_cycles']", "configuration['cutoff_days']", "'ddwcsub_allow_pause'", 'ddwcsub_cycles', 'function get_ltv(', 'function get_arps(', 'function get_renewal_health(', 'function get_csv_rows(', 'ddwcsub_export_dashboard', 'function pause(', 'function resume(', 'resume_paused', "'retry_schedule'", '_prepaid_cycles', '_offer_discount', "'-locked-'", 'disabled="disabled"', 'queue_retries', 'ddwcsub_retry_renewal', 'function next_retry(', "add_filter( 'the_title'", 'next_retry_gmt', 'onclick=', "'_gift'", "'ddwcsub-sig'", "'ddwcsub_tokens'" ] as $needle ) {
 	if ( false !== strpos( $plan_code, $needle ) ) {
 		$fails[] = "Pro-only code in Free: $needle";
 	}
@@ -94,7 +94,7 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $fw, Fi
 		$fw_code .= file_get_contents( $file );
 	}
 }
-foreach ( [ 'function ddfw_locked_field', 'check-license', 'ddfw_verify_license', 'ddfwCheckLicense', 'licenseInterval', 'ddfw-license', 'class-ddfw-plugin-updater' ] as $needle ) {
+foreach ( [ 'function ddfw_locked_field', 'check-license', 'ddfw_verify_license', 'ddfwCheckLicense', 'licenseInterval', 'ddfw-license', 'class-ddfw-plugin-updater', "'_' . str_replace(", '<script type="speculationrules">' ] as $needle ) {
 	if ( false !== strpos( $fw_code, $needle ) ) {
 		$fails[] = "License or lock code in the shipped framework: $needle";
 	}

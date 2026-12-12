@@ -3,8 +3,6 @@
  * Subscription data on WooCommerce and WordPress screens: orders list, edit order, order preview, users, products,
  * the WordPress dashboard and WooCommerce > Status.
  *
- * Shared by the free plugin and Pro (same file in both).
- *
  * @package DevDiggers Subscriptions for WooCommerce
  * @version 1.0.0
  */
@@ -314,7 +312,8 @@ if ( ! class_exists( 'DDWCSUB_Woo_Screens_Functions' ) ) {
 					'any'  => __( 'Any subscription order', 'devdiggers-subscriptions-for-woocommerce' ),
 					'none' => __( 'Not a subscription order', 'devdiggers-subscriptions-for-woocommerce' ),
 				],
-				$this->order_roles()
+				// The order types this plugin creates; plan change and prepaid orders keep their labels in the list.
+				array_intersect_key( $this->order_roles(), array_flip( [ 'signup', 'renewal' ] ) )
 			);
 			?>
 			<label for="ddwcsub-order-filter" class="screen-reader-text"><?php esc_html_e( 'Filter by subscription order type', 'devdiggers-subscriptions-for-woocommerce' ); ?></label>
@@ -870,14 +869,11 @@ if ( ! class_exists( 'DDWCSUB_Woo_Screens_Functions' ) ) {
 				return;
 			}
 
-			// Same steps as Retry on the subscription screen: back in the queue, due now, then one attempt.
+			// Same steps as Retry on the subscription screen: mark it failed, then one attempt now.
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare-and-swap.
 			$wpdb->update(
 				$wpdb->prefix . 'ddwcsub_renewals',
-				[
-					'status'         => 'failed',
-					'next_retry_gmt' => ddwcsub_gmt(),
-				],
+				[ 'status' => 'failed' ],
 				[
 					'id'     => $renewal['id'],
 					'status' => $renewal['status'],
@@ -1380,7 +1376,7 @@ if ( ! class_exists( 'DDWCSUB_Woo_Screens_Functions' ) ) {
 			?>
 			<tr>
 				<td data-export-label="<?php echo esc_attr( $label ); ?>"><?php echo esc_html( $label ); ?>:</td>
-				<td class="help"><?php echo $help ? wc_help_tip( $help ) : '&nbsp;'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wc_help_tip() escapes. ?></td>
+				<td class="help"><?php echo $help ? wp_kses( wc_help_tip( $help ), ddwcsub_kses_allowed_html() ) : '&nbsp;'; ?></td>
 				<td><?php echo wp_kses_post( $value ); ?></td>
 			</tr>
 			<?php

@@ -59,7 +59,7 @@ $ddwcsub_row = function ( $ddwcsub_sub, $ddwcsub_pay ) use ( $view_url ) {
 	}
 	?>
 	<li class="ddwcsub-row<?php echo $ddwcsub_pay || $ddwcsub_sub->has_status( [ 'past_due', 'on_hold' ] ) ? ' needs-attention' : ''; ?>">
-		<?php echo ddwcsub_product_thumb( $ddwcsub_prod, [ 56, 56 ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?>
+		<?php echo wp_kses( ddwcsub_product_thumb( $ddwcsub_prod, [ 56, 56 ] ), ddwcsub_kses_allowed_html() ); ?>
 		<span class="ddwcsub-row-main">
 			<a class="ddwcsub-row-link ddwcsub-row-title" href="<?php echo esc_url( call_user_func( $view_url, $ddwcsub_sub->get_id() ) ); ?>"><?php echo esc_html( $ddwcsub_sub->get_title() ); ?></a>
 			<span class="ddwcsub-row-meta">

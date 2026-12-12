@@ -2,8 +2,6 @@
 /**
  * Subscription data on WooCommerce and WordPress screens: hooks.
  *
- * Shared by the free plugin and Pro (same file in both).
- *
  * @package DevDiggers Subscriptions for WooCommerce
  * @version 1.0.0
  */
