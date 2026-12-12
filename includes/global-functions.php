@@ -385,9 +385,120 @@ if ( ! function_exists( 'ddwcsub_period_label' ) ) {
 	}
 }
 
+if ( ! function_exists( 'ddwcsub_price_period' ) ) {
+	/**
+	 * The period after a price, in the style chosen under Configuration › Products › Price display: "every year",
+	 * "/ year", "per year" or "/yr". Labels without a price ("Billing: Every year") keep ddwcsub_period_label().
+	 *
+	 * @param string $period Period.
+	 * @param int    $interval Interval.
+	 * @return string
+	 */
+	function ddwcsub_price_period( $period, $interval = 1 ) {
+		global $ddwcsub_configuration;
+
+		$style    = isset( $ddwcsub_configuration['price_display'] ) ? (string) $ddwcsub_configuration['price_display'] : 'every';
+		$interval = max( 1, absint( $interval ) );
+		$period   = in_array( $period, [ 'day', 'week', 'month', 'year' ], true ) ? $period : 'month';
+		$label    = '';
+
+		if ( 'slash' === $style ) {
+			$one  = [
+				'day'   => __( '/ day', 'devdiggers-subscriptions-for-woocommerce' ),
+				'week'  => __( '/ week', 'devdiggers-subscriptions-for-woocommerce' ),
+				'month' => __( '/ month', 'devdiggers-subscriptions-for-woocommerce' ),
+				'year'  => __( '/ year', 'devdiggers-subscriptions-for-woocommerce' ),
+			];
+			$many = [
+				/* translators: %d: number of days */
+				'day'   => _n_noop( '/ %d day', '/ %d days', 'devdiggers-subscriptions-for-woocommerce' ),
+				/* translators: %d: number of weeks */
+				'week'  => _n_noop( '/ %d week', '/ %d weeks', 'devdiggers-subscriptions-for-woocommerce' ),
+				/* translators: %d: number of months */
+				'month' => _n_noop( '/ %d month', '/ %d months', 'devdiggers-subscriptions-for-woocommerce' ),
+				/* translators: %d: number of years */
+				'year'  => _n_noop( '/ %d year', '/ %d years', 'devdiggers-subscriptions-for-woocommerce' ),
+			];
+		} elseif ( 'short' === $style ) {
+			$one  = [
+				'day'   => __( '/day', 'devdiggers-subscriptions-for-woocommerce' ),
+				'week'  => __( '/wk', 'devdiggers-subscriptions-for-woocommerce' ),
+				'month' => __( '/mo', 'devdiggers-subscriptions-for-woocommerce' ),
+				'year'  => __( '/yr', 'devdiggers-subscriptions-for-woocommerce' ),
+			];
+			$many = [
+				/* translators: %d: number of days */
+				'day'   => _n_noop( '/%d day', '/%d days', 'devdiggers-subscriptions-for-woocommerce' ),
+				/* translators: %d: number of weeks */
+				'week'  => _n_noop( '/%d wk', '/%d wks', 'devdiggers-subscriptions-for-woocommerce' ),
+				/* translators: %d: number of months */
+				'month' => _n_noop( '/%d mo', '/%d mos', 'devdiggers-subscriptions-for-woocommerce' ),
+				/* translators: %d: number of years */
+				'year'  => _n_noop( '/%d yr', '/%d yrs', 'devdiggers-subscriptions-for-woocommerce' ),
+			];
+		} elseif ( 'per' === $style ) {
+			// "per 3 months" reads oddly, so longer periods keep "every 3 months".
+			$one  = [
+				'day'   => __( 'per day', 'devdiggers-subscriptions-for-woocommerce' ),
+				'week'  => __( 'per week', 'devdiggers-subscriptions-for-woocommerce' ),
+				'month' => __( 'per month', 'devdiggers-subscriptions-for-woocommerce' ),
+				'year'  => __( 'per year', 'devdiggers-subscriptions-for-woocommerce' ),
+			];
+			$many = [];
+		}
+
+		if ( ! empty( $one ) ) {
+			$label = 1 === $interval ? $one[ $period ] : ( isset( $many[ $period ] ) ? sprintf( translate_nooped_plural( $many[ $period ], $interval, 'devdiggers-subscriptions-for-woocommerce' ), $interval ) : '' );
+		}
+
+		if ( '' === $label ) {
+			$label = ddwcsub_period_label( $period, $interval );
+		}
+
+		/**
+		 * Filter the period shown after a subscription price.
+		 *
+		 * @param string $label Period text, e.g. "every year" or "/ year".
+		 * @param string $period day|week|month|year.
+		 * @param int    $interval Interval.
+		 * @param string $style every|slash|per|short.
+		 */
+		return (string) apply_filters( 'ddwcsub_price_period', $label, $period, $interval, $style );
+	}
+}
+
+if ( ! function_exists( 'ddwcsub_price_with_period' ) ) {
+	/**
+	 * A formatted price (HTML) followed by its period: "$20.00 every month", "$20.00/mo".
+	 *
+	 * @param string $price_html Price HTML from wc_price().
+	 * @param string $period Period.
+	 * @param int    $interval Interval.
+	 * @param bool   $wrap Wrap the period in span.ddwcsub-price-period (product prices).
+	 * @return string
+	 */
+	function ddwcsub_price_with_period( $price_html, $period, $interval = 1, $wrap = false ) {
+		$text = ddwcsub_price_period( $period, $interval );
+
+		// "/yr" sits right after the amount; every other style has a space.
+		$separator = '/' === substr( $text, 0, 1 ) && ' ' !== substr( $text, 1, 1 ) ? '' : ' ';
+		$label     = $wrap ? '<span class="ddwcsub-price-period">' . esc_html( $text ) . '</span>' : esc_html( $text );
+
+		/**
+		 * Filter a subscription price with its period.
+		 *
+		 * @param string $html Price and period HTML.
+		 * @param string $price_html Price HTML.
+		 * @param string $period Period.
+		 * @param int    $interval Interval.
+		 */
+		return (string) apply_filters( 'ddwcsub_price_with_period', $price_html . $separator . $label, $price_html, $period, $interval );
+	}
+}
+
 if ( ! function_exists( 'ddwcsub_price_string' ) ) {
 	/**
-	 * "$20.00 every month" (HTML from wc_price).
+	 * "$20.00 every month" (HTML from wc_price), in the store's price display style.
 	 *
 	 * @param float  $amount Amount.
 	 * @param string $period Period.
@@ -396,8 +507,7 @@ if ( ! function_exists( 'ddwcsub_price_string' ) ) {
 	 * @return string
 	 */
 	function ddwcsub_price_string( $amount, $period, $interval = 1, $currency = '' ) {
-		/* translators: 1: price, 2: "every month" */
-		return sprintf( __( '%1$s %2$s', 'devdiggers-subscriptions-for-woocommerce' ), wc_price( $amount, $currency ? [ 'currency' => $currency ] : [] ), esc_html( ddwcsub_period_label( $period, $interval ) ) );
+		return ddwcsub_price_with_period( wc_price( $amount, $currency ? [ 'currency' => $currency ] : [] ), $period, $interval );
 	}
 }
 
@@ -1038,7 +1148,7 @@ if ( ! function_exists( 'ddwcsub_kses_allowed_html' ) ) {
 				$allowed[ $tag ] = array_merge( isset( $allowed[ $tag ] ) ? $allowed[ $tag ] : [], (array) $attributes );
 			}
 		}
-		$extra   = [
+		$extra = [
 			'aria-describedby' => true,
 			'aria-label'       => true,
 			'aria-labelledby'  => true,
@@ -1062,10 +1172,46 @@ if ( ! function_exists( 'ddwcsub_kses_allowed_html' ) ) {
 			$allowed[ $tag ] = array_merge( isset( $allowed[ $tag ] ) ? $allowed[ $tag ] : [], $extra );
 		}
 
-		$allowed['template'] = [ 'class' => true, 'id' => true ];
-		$allowed['form']  = array_merge( $allowed['form'], [ 'novalidate' => true, 'enctype' => true, 'method' => true, 'action' => true ] );
-		$allowed['input'] = array_merge( $allowed['input'], [ 'inputmode' => true, 'autocomplete' => true, 'step' => true, 'min' => true, 'max' => true, 'size' => true, 'pattern' => true, 'required' => true, 'checked' => true, 'readonly' => true, 'disabled' => true, 'placeholder' => true ] );
-		$allowed['img']   = array_merge( $allowed['img'], [ 'srcset' => true, 'sizes' => true, 'loading' => true, 'decoding' => true, 'fetchpriority' => true ] );
+		$allowed['template'] = [
+			'class' => true,
+			'id'    => true,
+		];
+		$allowed['form']     = array_merge(
+			$allowed['form'],
+			[
+				'novalidate' => true,
+				'enctype'    => true,
+				'method'     => true,
+				'action'     => true,
+			]
+		);
+		$allowed['input']    = array_merge(
+			$allowed['input'],
+			[
+				'inputmode'    => true,
+				'autocomplete' => true,
+				'step'         => true,
+				'min'          => true,
+				'max'          => true,
+				'size'         => true,
+				'pattern'      => true,
+				'required'     => true,
+				'checked'      => true,
+				'readonly'     => true,
+				'disabled'     => true,
+				'placeholder'  => true,
+			]
+		);
+		$allowed['img']      = array_merge(
+			$allowed['img'],
+			[
+				'srcset'        => true,
+				'sizes'         => true,
+				'loading'       => true,
+				'decoding'      => true,
+				'fetchpriority' => true,
+			]
+		);
 
 		return $allowed;
 	}

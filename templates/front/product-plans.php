@@ -18,7 +18,7 @@ use DDWCSubscriptions\Helper\Plan\DDWCSUB_Plan_Helper;
 defined( 'ABSPATH' ) || exit();
 
 $ddwcsub_save  = DDWCSUB_Plan_Helper::get_savings_label( $product, $plan );
-$ddwcsub_label = ddwcsub_period_label( $plan['period'], $plan['interval'] );
+$ddwcsub_label = ddwcsub_price_period( $plan['period'], $plan['interval'] );
 // With nothing to save, "Subscribe & save" would promise a discount that is not there.
 $ddwcsub_title = $ddwcsub_save || __( 'Subscribe & save', 'devdiggers-subscriptions-for-woocommerce' ) !== $labels['subscribe'] ? $labels['subscribe'] : __( 'Subscribe', 'devdiggers-subscriptions-for-woocommerce' );
 // The price line already names the frequency: keep only the extras (trial, fee, length).
