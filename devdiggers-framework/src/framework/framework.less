@@ -385,6 +385,17 @@ body:has(.devdiggers-wrap) {
         align-items: center;
         flex: 1;
 
+        // Phones: one line, so the header stays one row next to its buttons.
+        @media @mobile-down {
+            min-width: 0;
+            font-size: 16px;
+            white-space: nowrap;
+
+            svg {
+                flex-shrink: 0;
+            }
+        }
+
         svg {
             margin-right: 6px;
 
@@ -525,7 +536,7 @@ body:has(.devdiggers-wrap) {
             // display: flex;
             display: flex;
             align-items: center;
-            grid-gap: 30px;
+            grid-gap: 24px;
             // grid-template-columns: max-content auto;
             width: 100%;
 
@@ -714,13 +725,17 @@ body:has(.devdiggers-wrap) {
                 }
             }
 
+            // Search and Upgrade to Pro: one row, both as tall as a tab, so the header reads as one line.
             .ddfw-upgrade-to-pro-button-wrapper {
                 flex: 1;
                 display: flex;
+                align-items: center;
                 justify-content: flex-end;
+                gap: 8px;
 
                 @media @tablet-down {
                     flex: none;
+                    margin-left: auto;
                 }
 
                 .ddfw-upgrade-to-pro-button {
@@ -729,12 +744,14 @@ body:has(.devdiggers-wrap) {
                     color: #fff;
                     display: flex;
                     align-items: center;
-                    font-size: 15px;
-                    grid-gap: 8px;
+                    box-sizing: border-box;
+                    height: 32px;
+                    font-size: 14px;
+                    grid-gap: 7px;
                     font-weight: 500;
-                    line-height: 1.6;
+                    line-height: 1;
                     overflow: hidden;
-                    padding: 5px 17px;
+                    padding: 0 14px;
                     text-decoration: none;
                     text-overflow: ellipsis;
                     transition: 0.2s;
@@ -747,6 +764,83 @@ body:has(.devdiggers-wrap) {
 
                     &:focus {
                         box-shadow: none;
+                    }
+
+                    .ddfw-upgrade-to-pro-short {
+                        display: none;
+                    }
+
+                    // Phones: the crown and "Pro"; the full name stays for screen readers.
+                    @media (max-width: 480px) {
+                        .ddfw-upgrade-short();
+                    }
+                }
+
+                // Reads as a field at a glance: magnifier, "Search", and the shortcut in a small key cap on the right.
+                .ddfw-search-open {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                    box-sizing: border-box;
+                    width: 156px;
+                    height: 32px;
+                    margin: 0;
+                    padding: 0 6px 0 30px;
+                    border: 1px solid @fieldBorderColor;
+                    border-radius: 6px;
+                    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center / 14px;
+                    color: #6b7280;
+                    font-size: 13px;
+                    font-weight: 400;
+                    line-height: 1;
+                    white-space: nowrap;
+                    cursor: pointer;
+                    transition: border-color .15s ease;
+
+                    .ddfw-search-open-label {
+                        flex: 1;
+                        text-align: left;
+                    }
+
+                    // The framework's key cap: grey, hairline border, a 1px bottom edge.
+                    .ddfw-search-open-key {
+                        display: inline-flex;
+                        align-items: center;
+                        height: 20px;
+                        padding: 0 5px;
+                        border: 1px solid #e5e7eb;
+                        border-bottom-width: 2px;
+                        border-radius: 4px;
+                        background: #f9fafb;
+                        color: #4b5563;
+                        font-family: inherit;
+                        font-size: 11px;
+                        font-weight: 500;
+                        letter-spacing: .02em;
+                        box-sizing: border-box;
+                    }
+
+                    &:hover {
+                        border-color: #9ca3af;
+                    }
+
+                    &:focus,
+                    &[aria-expanded="true"] {
+                        border-color: var(--ddfw-primary-color);
+                        box-shadow: none;
+                        outline: none;
+                    }
+
+                    &:focus-visible {
+                        outline: 1px solid var(--ddfw-primary-color);
+                    }
+
+                    @media (max-width: 1365px) {
+                        width: 136px;
+                    }
+
+                    @media (max-width: 1199px) {
+                        .ddfw-search-icon-only();
                     }
                 }
             }
@@ -1894,8 +1988,8 @@ body:has(.devdiggers-wrap) {
             color: #6b7280;
             border: none;
             border-radius: 50%;
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             cursor: pointer;
             transition: background 0.15s ease, color 0.15s ease;
             align-items: center;
@@ -2664,11 +2758,13 @@ body:has(.devdiggers-wrap) {
     .ddfw-mobile-header-toggle {
         display: none;
         position: relative;
+        box-sizing: border-box;
+        height: 32px;
         background: transparent;
         color: #353537;
         border: 1px solid #ececec;
         border-radius: 8px;
-        padding: 6px 10px;
+        padding: 0 8px;
         cursor: pointer;
         transition: all 0.2s ease;
         align-items: center;
@@ -2679,6 +2775,7 @@ body:has(.devdiggers-wrap) {
 
         @media @tablet-down {
             display: flex;
+            margin-right: 8px;
         }
 
         // .dashicons {
@@ -2773,8 +2870,8 @@ body:has(.devdiggers-wrap) {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             background: #f3f4f6;
             border: none;
             border-radius: 50%;
@@ -3607,5 +3704,295 @@ body:has(.devdiggers-wrap) {
     .ddfw-date {
         width: 100% !important;
         min-width: 0;
+    }
+}
+
+.ddfw-upgrade-short() {
+    padding: 0 10px;
+
+    .ddfw-upgrade-to-pro-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .ddfw-upgrade-to-pro-short {
+        display: inline;
+    }
+}
+
+// Icon only: the word stays for screen readers.
+.ddfw-search-icon-only() {
+    width: 32px;
+    padding: 0;
+    background-position: center;
+
+    .ddfw-search-open-label,
+    .ddfw-search-open-key {
+        display: none;
+    }
+}
+
+// Header search results: a direct child of body, styled like the framework's dropdowns and opened under the
+// header field ( search.js places it ).
+.ddfw-search {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: min(520px, calc(100vw - 16px));
+    max-height: 520px; // search.js lowers it to the visible screen, keyboard included
+    margin: 0;
+    padding: 6px;
+    border: 1px solid #ebebed;
+    border-radius: 10px;
+    background: #fff;
+    color: @textColor;
+    box-shadow: 0 8px 24px -4px rgba(14, 18, 27, .12), 0 2px 8px -2px rgba(14, 18, 27, .06);
+    overflow: hidden;
+
+    &::backdrop {
+        background: transparent;
+    }
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+.ddfw-search-bar {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0 0 6px;
+
+    input.ddfw-search-input {
+        box-sizing: border-box;
+        width: 100%;
+        height: 34px;
+        margin: 0;
+        padding: 0 10px 0 32px;
+        border: 1px solid @fieldBorderColor;
+        border-radius: 6px;
+        background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center / 14px;
+        box-shadow: none;
+        outline: 0;
+        color: @textColor;
+        font-size: 13px;
+
+        &::placeholder {
+            color: #6b7280;
+        }
+
+        &::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        &:focus {
+            border-color: var(--ddfw-primary-color);
+            box-shadow: none;
+            outline: 0;
+        }
+    }
+}
+
+.ddfw-search-results {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.ddfw-search-group + .ddfw-search-group {
+    margin-top: 6px;
+}
+
+.ddfw-search-group-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px 4px;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ddfw-search-clear {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ddfw-primary-color);
+    font-size: 12px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration: underline;
+        outline: 0;
+    }
+}
+
+.ddfw-search-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 2px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: @textColor;
+    font-size: 13px;
+    line-height: 18px;
+    text-decoration: none;
+
+    .ddfw-search-item-title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ddfw-search-item-meta {
+        flex-shrink: 1;
+        min-width: 0;
+        max-width: 50%;
+        overflow: hidden;
+        color: #6b7280;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    mark {
+        background: none;
+        color: inherit;
+        font-weight: 600;
+    }
+
+    &:hover,
+    &:focus,
+    &[aria-selected="true"] {
+        background-color: #f4f4f5;
+        color: @textColor;
+        box-shadow: none;
+        outline: 0;
+    }
+}
+
+.ddfw-search-message {
+    margin: 0;
+    padding: 10px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+// The field a settings result points at: the tab tint, fading out.
+.ddfw-search-found {
+    animation: ddfw-search-found 2s ease-out;
+    scroll-margin: 120px;
+}
+
+@keyframes ddfw-search-found {
+    0%,
+    40% {
+        background-color: var(--ddfw-tab-background-color);
+    }
+
+    100% {
+        background-color: transparent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ddfw-search-found {
+        animation: none;
+    }
+}
+
+// Header fit stages, set in order by the script when a plugin's tabs would wrap (see search.js): tighter gaps,
+// then the search keeps its magnifier and shortcut, then only its magnifier and Upgrade to Pro says "Pro",
+// then the tabs get smaller.
+.devdiggers-wrap .ddfw-header-tab-wrapper {
+    &.ddfw-header-fit-1 .ddfw-header-tabs-list-wrapper {
+        grid-gap: 14px;
+
+        .ddfw-header-tabs {
+            grid-gap: 2px;
+
+            > .ddfw-header-tab > a {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+        }
+    }
+
+    &.ddfw-header-fit-2 .ddfw-header-tabs-list-wrapper .ddfw-upgrade-to-pro-button-wrapper .ddfw-search-open {
+        width: auto;
+
+        .ddfw-search-open-label {
+            display: none;
+        }
+    }
+
+    &.ddfw-header-fit-3 .ddfw-header-tabs-list-wrapper .ddfw-upgrade-to-pro-button-wrapper {
+        .ddfw-search-open {
+            .ddfw-search-icon-only();
+        }
+
+        .ddfw-upgrade-to-pro-button {
+            .ddfw-upgrade-short();
+        }
+    }
+
+    &.ddfw-header-fit-4 .ddfw-header-tabs-list-wrapper .ddfw-header-tabs > .ddfw-header-tab > a {
+        padding-left: 8px;
+        padding-right: 8px;
+        font-size: 13px;
+    }
+
+    // Last step, when even small tabs wrap: the phone layout, tabs in the side drawer behind the menu button.
+    // The script drops the earlier steps then, so the search field and Upgrade to Pro get their room back.
+    &.ddfw-header-fit-5 {
+        .ddfw-header-tabs-list-wrapper {
+            grid-gap: 0;
+
+            .ddfw-header-tabs {
+                display: none;
+            }
+
+            .ddfw-upgrade-to-pro-button-wrapper {
+                flex: none;
+                margin-left: auto;
+            }
+        }
+
+        .ddfw-mobile-header-toggle {
+            display: flex;
+            margin-right: 8px;
+        }
+
+        ~ .ddfw-mobile-header-overlay {
+            display: block;
+        }
+
+        ~ .ddfw-mobile-header-drawer {
+            display: flex;
+        }
+    }
+}
+
+// Touch screens: 16px text so iPhone Safari does not zoom the page into the field, and rows big enough to tap.
+@media (pointer: coarse) {
+    .ddfw-search-bar input.ddfw-search-input {
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .ddfw-search-item {
+        padding-top: 10px;
+        padding-bottom: 10px;
     }
 }
