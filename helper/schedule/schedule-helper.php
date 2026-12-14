@@ -1,6 +1,6 @@
 <?php
 /**
- * Billing dates and money math: next dates (month ends, leap years, DST), periods, proration, sync.
+ * Billing dates and money math: next dates (month ends, leap years, DST) and periods.
  *
  * Dates are stored in UTC and calculated in the store time zone, so a renewal set for 09:00 stays at 09:00
  * local time across daylight saving changes.

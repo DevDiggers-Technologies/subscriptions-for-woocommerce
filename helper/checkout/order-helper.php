@@ -62,8 +62,8 @@ if ( ! class_exists( 'DDWCSUB_Order_Helper' ) ) {
 
 			foreach ( $groups as $group ) {
 				// The order's shipping repeats on one subscription only: the first one with a product that ships.
-				$ships = ! $carried && $this->group_ships( $group['items'] );
-				$ids[] = $this->create_subscription( $order, $group['plan'], $group['items'], $ships );
+				$ships   = ! $carried && $this->group_ships( $group['items'] );
+				$ids[]   = $this->create_subscription( $order, $group['plan'], $group['items'], $ships );
 				$carried = $carried || $ships;
 			}
 
@@ -155,6 +155,11 @@ if ( ! class_exists( 'DDWCSUB_Order_Helper' ) ) {
 			}
 
 			$shipping_mode = in_array( 'every', $modes, true ) ? 'every' : ( in_array( 'free', $modes, true ) ? 'free' : 'once' );
+
+			// A plan with free shipping keeps every renewal free too.
+			if ( $plan['free_shipping'] && 'once' !== $shipping_mode ) {
+				$shipping_mode = 'free';
+			}
 
 			if ( $with_shipping && 'once' !== $shipping_mode ) {
 				foreach ( $order->get_shipping_methods() as $shipping ) {

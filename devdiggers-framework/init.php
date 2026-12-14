@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit(); // Exit if accessed directly.
  * Every DevDiggers plugin bundles its own copy of the framework and loads it only when no copy is
  * loaded yet, so the plugin that loads first used to win whatever its version. Starting with
  * 1.1.0, the first copy to load looks at the copies of every active plugin and boots the newest
- * one (a pro build wins a tie, because free builds strip the license code).
+ * one, as Action Scheduler does. It only loads code from plugins that are already active.
  *
  * ponytail: reads the header of each bundled copy once per request (~8 KB each); cache it in a
  * transient if sites ever run dozens of DevDiggers plugins at once.

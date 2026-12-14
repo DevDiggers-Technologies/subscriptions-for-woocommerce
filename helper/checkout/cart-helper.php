@@ -187,6 +187,54 @@ if ( ! class_exists( 'DDWCSUB_Cart_Helper' ) ) {
 		}
 
 		/**
+		 * The first plan in the cart whose minimum quantity is not met. Items on plans with the same schedule become one
+		 * subscription, so any mix of products on that schedule counts toward the minimum.
+		 *
+		 * @return string Error message, or '' when every minimum is met.
+		 */
+		public static function min_qty_error() {
+			$groups = [];
+
+			foreach ( WC()->cart->get_cart() as $item ) {
+				if ( empty( $item['ddwcsub']['plan'] ) ) {
+					continue;
+				}
+
+				$plan = DDWCSUB_Plan_Helper::normalize( $item['ddwcsub']['plan'] );
+				$key  = DDWCSUB_Plan_Helper::group_key( $plan );
+
+				if ( ! isset( $groups[ $key ] ) ) {
+					$groups[ $key ] = [
+						'plan' => $plan,
+						'qty'  => 0,
+					];
+				}
+
+				$groups[ $key ]['qty'] += (float) $item['quantity'];
+
+				if ( $plan['min_qty'] > $groups[ $key ]['plan']['min_qty'] ) {
+					$groups[ $key ]['plan'] = $plan;
+				}
+			}
+
+			foreach ( $groups as $group ) {
+				$missing = (int) ceil( $group['plan']['min_qty'] - $group['qty'] );
+
+				if ( $missing > 0 ) {
+					return sprintf(
+						/* translators: 1: billing schedule, e.g. "every 2 months", 2: minimum quantity, 3: items still needed */
+						_n( 'Subscriptions delivered %1$s need at least %2$d items. Add %3$d more item to continue.', 'Subscriptions delivered %1$s need at least %2$d items. Add %3$d more items to continue.', $missing, 'devdiggers-subscriptions-for-woocommerce' ),
+						ddwcsub_period_label( $group['plan']['period'], $group['plan']['interval'] ),
+						$group['plan']['min_qty'],
+						$missing
+					);
+				}
+			}
+
+			return '';
+		}
+
+		/**
 		 * Recurring totals of the cart, one row per billing schedule.
 		 *
 		 * @return array [ [ label, amount (store price convention), period, interval, first_renewal (UTC), plan_text ] ]

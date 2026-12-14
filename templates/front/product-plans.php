@@ -22,13 +22,18 @@ $ddwcsub_label = ddwcsub_price_period( $plan['period'], $plan['interval'] );
 // With nothing to save, "Subscribe & save" would promise a discount that is not there.
 $ddwcsub_title = $ddwcsub_save || __( 'Subscribe & save', 'devdiggers-subscriptions-for-woocommerce' ) !== $labels['subscribe'] ? $labels['subscribe'] : __( 'Subscribe', 'devdiggers-subscriptions-for-woocommerce' );
 // The price line already names the frequency: keep only the extras (trial, fee, length).
-$ddwcsub_meta   = array_slice( explode( ' · ', DDWCSUB_Plan_Helper::describe( $plan ) ), 1 );
+$ddwcsub_meta = array_slice( explode( ' · ', DDWCSUB_Plan_Helper::describe( $plan ) ), 1 );
+if ( $plan['min_qty'] ) {
+	/* translators: %d: minimum quantity */
+	$ddwcsub_meta[] = sprintf( __( 'min. %d items per delivery', 'devdiggers-subscriptions-for-woocommerce' ), $plan['min_qty'] );
+}
 $ddwcsub_meta[] = __( 'Cancel anytime', 'devdiggers-subscriptions-for-woocommerce' );
 $ddwcsub_today  = DDWCSUB_Cart_Helper::first_payment_price( $product, $plan, (float) $product->get_price( 'edit' ) );
 $ddwcsub_each   = DDWCSUB_Plan_Helper::get_price( $product, $plan );
 $ddwcsub_data   = [
 	'discount_type' => $plan['discount_type'],
 	'discount'      => $plan['discount'],
+	'min_qty'       => $plan['min_qty'],
 ];
 ?>
 <div class="ddwcsub-ui ddwcsub-plans" data-plan="<?php echo esc_attr( wp_json_encode( $ddwcsub_data ) ); ?>" data-price="<?php echo esc_attr( wc_get_price_to_display( $product ) ); ?>">

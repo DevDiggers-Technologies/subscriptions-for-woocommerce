@@ -7,7 +7,7 @@
     "build": "cross-env DDFW_FREE_BUILD=true NODE_ENV=production NODE_OPTIONS=--openssl-legacy-provider webpack"
   },
   "author": "devdiggers",
-  "license": "ISC",
+  "license": "GPL-2.0-or-later",
   "devDependencies": {
     "@automattic/color-studio": "2.2.0",
     "@babel/cli": "^7.14.5",

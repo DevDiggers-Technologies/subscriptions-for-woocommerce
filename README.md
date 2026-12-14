@@ -12,7 +12,7 @@ Sell WooCommerce subscriptions and subscribe & save products with Stripe and Pay
 | Text domain | `devdiggers-subscriptions-for-woocommerce` |
 | Prefix | `ddwcsub` |
 | Version | 1.0.0 |
-| Requires WordPress | 6.9+ (tested up to 7.1) |
+| Requires WordPress | 6.9+ (tested up to 7.2) |
 | Requires WooCommerce | 9.0+ (tested up to 11.3) |
 | Requires PHP | 7.4+ |
 | HPOS | Compatible |
@@ -40,7 +40,9 @@ Any simple product or variation can be sold as a subscription, or as subscribe &
 |---|:-:|:-:|
 | Subscription and subscribe & save products | Yes | Yes |
 | Plans per product | 1 (plus one per variation) | Up to 12, customer picks |
-| Dashboard date range | This month | Any range, compare periods |
+| Dashboard date range | Any range | Any range |
+| Dashboard filter by product and currency | Yes | Yes |
+| Compare any two periods, CSV export | No | Yes |
 | Plan library and store-wide subscribe & save | No | Yes |
 | Prepaid plans, renewal date sync | No | Yes |
 | Gift and build-a-box subscriptions | No | Yes |
@@ -58,18 +60,19 @@ Any simple product or variation can be sold as a subscription, or as subscribe &
 | Save offers, retention rules, A/B tests, win-back | No | Yes |
 | German cancellation page, EU withdrawal | Yes | Yes |
 | Dashboard (MRR, churn, new, revenue chart) | Yes | Yes |
-| LTV, ARPS, recovered revenue, forecast, renewal health, cancel reasons, dashboard CSV | No | Yes |
-| MRR movement, cohorts, NRR, saves reports | No | Yes |
+| MRR movement, why subscriptions ended, recovered revenue | Yes | Yes |
+| LTV, ARPS, multi-month forecast, renewal health, dashboard CSV | No | Yes |
+| Cohorts, NRR, saves reports | No | Yes |
 | Manual add and bulk actions | No | Yes |
 | Migration from other subscription plugins | No | Yes |
-| REST API, webhooks, MCP | No | Yes |
+| REST API, webhooks, MCP tools for subscriptions | No | Yes |
 | Wallet, LoyaltyX and Returns integrations | No | Yes |
 
 Pro is an add-on that requires this plugin. It uses the same tables and options, so upgrading keeps every subscription.
 
 ## Setup
 
-1. Activate WooCommerce, then this plugin. The setup wizard opens.
+1. Activate WooCommerce, then this plugin. The setup wizard opens the first time you open DevDiggers Plugins > Subscriptions.
 2. Edit a product, tick **Subscription** and set the plan.
 3. For automatic renewals, activate WooCommerce Stripe Gateway or WooCommerce PayPal Payments with saved payment methods on.
 

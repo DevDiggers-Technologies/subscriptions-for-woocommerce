@@ -44,6 +44,29 @@ const updatePlanPrices = ( wrapper, base ) => {
 	} );
 };
 
+// A plan with a minimum quantity starts the quantity field there (customers may lower it to mix products).
+const applyMinQty = ( wrapper ) => {
+	const form = wrapper.closest( 'form' );
+	const qty = form ? form.querySelector( 'input.qty' ) : null;
+	const plan = JSON.parse( wrapper.dataset.plan || '{}' );
+
+	if ( ! qty || ! plan.min_qty ) {
+		return;
+	}
+
+	const sync = () => {
+		const picked = wrapper.querySelector( 'input[name="ddwcsub_plan"]:checked' );
+
+		if ( ( ! picked || 'one_time' !== picked.value ) && plan.min_qty > ( parseInt( qty.value, 10 ) || 0 ) ) {
+			qty.value = plan.min_qty;
+			qty.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		}
+	};
+
+	wrapper.addEventListener( 'change', ( event ) => 'ddwcsub_plan' === event.target.name && sync() );
+	sync();
+};
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	document.querySelectorAll( '.ddwcsub-orders-more' ).forEach( ( button ) => {
 		button.hidden = false;
@@ -54,6 +77,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	} );
 
 	const wrapper = document.querySelector( '.ddwcsub-plans' );
+
+	if ( wrapper ) {
+		applyMinQty( wrapper );
+	}
 
 	if ( wrapper && window.jQuery ) {
 		// Variable products: WooCommerce tells us the chosen variation's price.

@@ -437,7 +437,7 @@ if ( ! class_exists( 'DDWCSUB_Renewal_Helper' ) ) {
 		}
 
 		/**
-		 * Settle a renewal whose charge was pending (delayed debits such as Razorpay's RBI mandates): the adapter
+		 * Settle a renewal whose charge was pending (delayed debits such as Stripe SEPA or iDEAL): the adapter
 		 * reports the final result once the gateway has one.
 		 *
 		 * @param int                   $renewal_id Renewal ID.

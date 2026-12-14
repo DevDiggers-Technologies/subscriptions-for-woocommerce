@@ -2,8 +2,8 @@
 /**
  * Plan fields, shared by the Subscription tab and variations.
  *
- * One card: how often and the price (discount), with a one-line summary of the extras; "Trial, fee, length" opens
- * trial, sign-up fee and length in a grid under it. The card wraps, so it fits a variation panel as well as the tab.
+ * One card: how often and the price (discount), with a one-line summary of the extras; "Trial, fee and more" opens
+ * trial, sign-up fee, length, minimum quantity and free shipping in a grid under it. The card wraps, so it fits a variation panel as well as the tab.
  *
  * @package DevDiggers Subscriptions for WooCommerce
  * @version 1.0.0
@@ -24,6 +24,11 @@ $ddwcsub_field    = function ( $key ) use ( $name ) {
 $ddwcsub_uid      = 'ddwcsub-plan-' . substr( md5( $name ), 0, 8 );
 $ddwcsub_plan     = DDWCSUB_Plan_Helper::normalize( $plan ? $plan : [] );
 $ddwcsub_extras   = array_slice( explode( ' · ', DDWCSUB_Plan_Helper::describe( $ddwcsub_plan ) ), 1 );
+
+if ( $ddwcsub_plan['min_qty'] ) {
+	/* translators: %d: minimum quantity */
+	$ddwcsub_extras[] = sprintf( __( 'min. %d items', 'devdiggers-subscriptions-for-woocommerce' ), $ddwcsub_plan['min_qty'] );
+}
 ?>
 <div class="ddwcsub-plan-editor">
 	<div class="ddwcsub-plan-row">
@@ -61,9 +66,9 @@ $ddwcsub_extras   = array_slice( explode( ' · ', DDWCSUB_Plan_Helper::describe(
 		<div class="ddwcsub-plan-summary">
 			<button type="button" class="ddwcsub-plan-toggle" aria-expanded="false" aria-controls="<?php echo esc_attr( $ddwcsub_uid . '-extras' ); ?>">
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
-				<?php esc_html_e( 'Trial, fee, length', 'devdiggers-subscriptions-for-woocommerce' ); ?>
+				<?php esc_html_e( 'Trial, fee and more', 'devdiggers-subscriptions-for-woocommerce' ); ?>
 			</button>
-			<span class="ddwcsub-plan-summary-text"><?php echo esc_html( $ddwcsub_extras ? implode( ' · ', $ddwcsub_extras ) : __( 'No trial, fee or end', 'devdiggers-subscriptions-for-woocommerce' ) ); ?></span>
+			<span class="ddwcsub-plan-summary-text"><?php echo esc_html( $ddwcsub_extras ? implode( ' · ', $ddwcsub_extras ) : __( 'No trial, fee or limits', 'devdiggers-subscriptions-for-woocommerce' ) ); ?></span>
 		</div>
 
 		<div class="ddwcsub-plan-extras" id="<?php echo esc_attr( $ddwcsub_uid . '-extras' ); ?>" hidden>
@@ -94,6 +99,21 @@ $ddwcsub_extras   = array_slice( explode( ' · ', DDWCSUB_Plan_Helper::describe(
 					<span class="ddwcsub-plan-unit"><?php esc_html_e( 'renewals', 'devdiggers-subscriptions-for-woocommerce' ); ?></span>
 				</span>
 				<small><?php esc_html_e( 'After the first payment; 11 = 12 payments. 0 = until canceled.', 'devdiggers-subscriptions-for-woocommerce' ); ?></small>
+			</div>
+			<div class="ddwcsub-plan-field">
+				<label for="<?php echo esc_attr( $ddwcsub_uid . '-min' ); ?>"><?php esc_html_e( 'Minimum quantity', 'devdiggers-subscriptions-for-woocommerce' ); ?></label>
+				<span class="ddwcsub-plan-affix">
+					<input type="number" id="<?php echo esc_attr( $ddwcsub_uid . '-min' ); ?>" class="ddwcsub-plan-num" min="0" max="999" step="1" name="<?php echo esc_attr( $ddwcsub_field( 'min_qty' ) ); ?>" value="<?php echo esc_attr( $ddwcsub_plan['min_qty'] ); ?>" />
+					<span class="ddwcsub-plan-unit"><?php esc_html_e( 'items', 'devdiggers-subscriptions-for-woocommerce' ); ?></span>
+				</span>
+				<small><?php esc_html_e( 'Per delivery, any mix of products on this schedule. 0 = no minimum.', 'devdiggers-subscriptions-for-woocommerce' ); ?></small>
+			</div>
+			<div class="ddwcsub-plan-field">
+				<span class="ddwcsub-plan-label"><?php esc_html_e( 'Shipping', 'devdiggers-subscriptions-for-woocommerce' ); ?></span>
+				<span class="ddwcsub-plan-check">
+					<label><input type="checkbox" name="<?php echo esc_attr( $ddwcsub_field( 'free_shipping' ) ); ?>" value="1" <?php checked( $ddwcsub_plan['free_shipping'], 1 ); ?> /> <?php esc_html_e( 'Free shipping', 'devdiggers-subscriptions-for-woocommerce' ); ?></label>
+				</span>
+				<small><?php esc_html_e( 'On the first order and every renewal.', 'devdiggers-subscriptions-for-woocommerce' ); ?></small>
 			</div>
 		</div>
 	</div>

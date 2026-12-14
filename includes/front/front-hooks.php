@@ -35,6 +35,7 @@ if ( ! class_exists( 'DDWCSUB_Front_Hooks' ) ) {
 			add_filter( 'woocommerce_add_to_cart_validation', [ $this, 'ddwcsub_validate_add_to_cart' ], 20, 4 );
 			add_filter( 'woocommerce_add_cart_item_data', [ $this, 'ddwcsub_add_cart_item_data' ], 20, 3 );
 			add_action( 'woocommerce_check_cart_items', [ $this, 'ddwcsub_check_cart_limits' ] );
+			add_filter( 'woocommerce_package_rates', [ $this, 'ddwcsub_free_shipping_rates' ], 20, 2 );
 			add_filter( 'woocommerce_get_cart_item_from_session', [ $this, 'ddwcsub_cart_item_from_session' ], 20, 2 );
 			add_action( 'woocommerce_before_calculate_totals', [ $this, 'ddwcsub_set_cart_prices' ], 20 );
 			add_filter( 'woocommerce_get_item_data', [ $this, 'ddwcsub_cart_item_data' ], 20, 2 );

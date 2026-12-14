@@ -35,7 +35,6 @@ function ddwcsub_free_define_constants() {
 	defined( 'DDWCSUB_PLUGIN_FILE' ) || define( 'DDWCSUB_PLUGIN_FILE', plugin_dir_path( __FILE__ ) );
 	defined( 'DDWCSUB_PLUGIN_URL' ) || define( 'DDWCSUB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 	defined( 'DDWCSUB_PLUGIN_BASENAME' ) || define( 'DDWCSUB_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
-	// ponytail: its own schema marker, so Pro sees a different value after an upgrade and creates the tables Free leaves out.
 }
 
 if ( ! class_exists( 'DDWCSUB_Free_Init' ) ) {

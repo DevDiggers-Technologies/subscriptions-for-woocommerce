@@ -1089,11 +1089,13 @@ if ( ! function_exists( 'ddwcsub_print_staging_notice' ) ) {
 	 * @return void
 	 */
 	function ddwcsub_print_staging_notice() {
-		if ( ! ddwcsub_is_staging() || ! ddwcsub_current_user_can( 'ddwcsub_manage_settings' ) ) {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		// Only on the plugin's own screens and WooCommerce's order screens, where renewals show.
+		if ( ! $screen || ! preg_match( '/ddwcsub|wc-orders|shop_order/', $screen->id ) || ! ddwcsub_is_staging() || ! ddwcsub_current_user_can( 'ddwcsub_manage_settings' ) ) {
 			return;
 		}
 
-		$url = wp_nonce_url( admin_url( 'admin-post.php?action=ddwcsub_confirm_live_site' ), 'ddwcsub_confirm_live_site' );
 		?>
 		<div class="notice notice-warning inline ddwcsub-staging-notice">
 			<p>
@@ -1107,7 +1109,14 @@ if ( ! function_exists( 'ddwcsub_print_staging_notice' ) ) {
 				);
 				?>
 			</p>
-			<p><a class="button" href="<?php echo esc_url( $url ); ?>" onclick="return confirm( '<?php echo esc_js( __( 'Make this site the live store? Automatic renewals will charge customers from here.', 'devdiggers-subscriptions-for-woocommerce' ) ); ?>' );"><?php esc_html_e( 'This is my live store now', 'devdiggers-subscriptions-for-woocommerce' ); ?></a></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="ddwcsub_confirm_live_site" />
+				<?php wp_nonce_field( 'ddwcsub_confirm_live_site' ); ?>
+				<p>
+					<label><input type="checkbox" required="required" /> <?php esc_html_e( 'Automatic renewals will charge customers from this site.', 'devdiggers-subscriptions-for-woocommerce' ); ?></label>
+					<button type="submit" class="button"><?php esc_html_e( 'This is my live store now', 'devdiggers-subscriptions-for-woocommerce' ); ?></button>
+				</p>
+			</form>
 		</div>
 		<?php
 	}

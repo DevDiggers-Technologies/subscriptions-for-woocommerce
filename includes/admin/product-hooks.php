@@ -118,7 +118,7 @@ if ( ! class_exists( 'DDWCSUB_Product_Hooks' ) ) {
 
 			// Turned off, the plan stays stored so turning it back on restores it.
 			if ( $enabled && isset( $_POST['ddwcsub_plan'] ) ) {
-				self::save_plan( $post_id, wp_unslash( $_POST['ddwcsub_plan'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in save_plan().
+				self::save_plan( $post_id, map_deep( wp_unslash( $_POST['ddwcsub_plan'] ), 'sanitize_text_field' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- map_deep() sanitizes every value.
 			}
 		}
 
@@ -185,7 +185,7 @@ if ( ! class_exists( 'DDWCSUB_Product_Hooks' ) ) {
 			update_post_meta( $variation_id, '_ddwcsub_override', 'yes' );
 
 			if ( isset( $_POST['ddwcsub_variation_plan'][ $loop ] ) ) {
-				self::save_plan( $variation_id, wp_unslash( $_POST['ddwcsub_variation_plan'][ $loop ] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in save_plan().
+				self::save_plan( $variation_id, map_deep( wp_unslash( $_POST['ddwcsub_variation_plan'][ $loop ] ), 'sanitize_text_field' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- map_deep() sanitizes every value.
 			}
 		}
 
@@ -297,6 +297,8 @@ if ( ! class_exists( 'DDWCSUB_Product_Hooks' ) ) {
 				]
 			);
 
+			// What the select showed, so a save that leaves it alone keeps a value written by another plugin version.
+			echo '<input type="hidden" name="ddwcsub_renewals_shown" value="' . esc_attr( $renewals < 0 ? 'all' : 'first' ) . '" />';
 			echo '</div>';
 		}
 
@@ -316,7 +318,12 @@ if ( ! class_exists( 'DDWCSUB_Product_Hooks' ) ) {
 				return;
 			}
 
-			$mode = isset( $_POST['ddwcsub_renewals_mode'] ) ? sanitize_key( wp_unslash( $_POST['ddwcsub_renewals_mode'] ) ) : 'first';
+			$mode  = isset( $_POST['ddwcsub_renewals_mode'] ) ? sanitize_key( wp_unslash( $_POST['ddwcsub_renewals_mode'] ) ) : 'first';
+			$shown = isset( $_POST['ddwcsub_renewals_shown'] ) ? sanitize_key( wp_unslash( $_POST['ddwcsub_renewals_shown'] ) ) : '';
+
+			if ( $mode === $shown ) {
+				return; // Unchanged.
+			}
 
 			update_post_meta( $post_id, '_ddwcsub_renewals', 'all' === $mode ? '-1' : '' );
 		}

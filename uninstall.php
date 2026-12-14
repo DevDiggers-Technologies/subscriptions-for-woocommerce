@@ -15,13 +15,13 @@ if ( 'yes' !== get_option( 'ddwcsub_delete_data_on_uninstall' ) ) {
 global $wpdb;
 
 // Scheduled jobs.
-// Every action the plugin schedules (sweep, renewals, retries, backfills, migration, gateway checks) is in the ddwcsub group.
+// Every action the plugin schedules (sweep, renewals, backfills, gateway checks) is in the ddwcsub group.
 if ( function_exists( 'as_unschedule_all_actions' ) ) {
 	as_unschedule_all_actions( '', [], 'ddwcsub' );
 }
 
 // Tables.
-foreach ( [ 'ddwcsub_subscriptions', 'ddwcsub_subscription_items', 'ddwcsub_subscriptionmeta', 'ddwcsub_renewals', 'ddwcsub_log', 'ddwcsub_rules', 'ddwcsub_tokens', 'ddwcsub_mrr_events', 'ddwcsub_revenue' ] as $ddwcsub_table ) {
+foreach ( [ 'ddwcsub_subscriptions', 'ddwcsub_subscription_items', 'ddwcsub_subscriptionmeta', 'ddwcsub_renewals', 'ddwcsub_log', 'ddwcsub_mrr_events', 'ddwcsub_revenue' ] as $ddwcsub_table ) {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$ddwcsub_table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed table names on uninstall.
 }
 

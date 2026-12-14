@@ -4,8 +4,8 @@
  * reports sum revenue with indexed SQL instead of loading WooCommerce orders. Works the same with HPOS on or off.
  *
  * Net = order total minus tax, minus what was refunded of it (without tax); refunded orders stay in (they add 0).
- * An order's revenue is split over its products by line total (fees and shipping spread with it); an order without
- * product lines (a plan change fee) is split like its subscription.
+ * An order's revenue is split over its products by line total (fees and shipping spread with it), so the dashboard's
+ * product filter counts each product's share; an order without product lines is split like its subscription.
  *
  * @package DevDiggers Subscriptions for WooCommerce
  * @version 1.0.2

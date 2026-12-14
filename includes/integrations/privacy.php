@@ -177,7 +177,8 @@ if ( ! class_exists( 'DDWCSUB_Privacy' ) ) {
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Our log table.
 				$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}ddwcsub_log SET data = NULL WHERE subscription_id = %d AND type IN ('consent','cancel_flow','withdrawal','email')", $id ) );
-				delete_metadata( 'ddwcsub_subscription', $id, '_gift' );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Our revenue ledger: its amounts stay for the reports, the email goes.
+				$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}ddwcsub_revenue SET billing_email = %s WHERE subscription_id = %d", wp_privacy_anonymize_data( 'email', $email ), $id ) );
 
 				$removed = true;
 			}

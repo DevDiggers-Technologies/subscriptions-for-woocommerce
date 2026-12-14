@@ -34,6 +34,30 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 		protected $range;
 
 		/**
+		 * Range as the date filter shows it: from, to (site dates), label, key.
+		 *
+		 * @var array
+		 */
+		protected $date;
+
+		/**
+		 * Filters: currency ('' = all) and product (0 = all).
+		 *
+		 * @var array
+		 */
+		protected $filter = [
+			'currency' => '',
+			'product'  => 0,
+		];
+
+		/**
+		 * Choices of the filters: currency => label, product ID => name.
+		 *
+		 * @var array
+		 */
+		protected $choices = [];
+
+		/**
 		 * Metrics of the range.
 		 *
 		 * @var array
@@ -62,20 +86,92 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 				return;
 			}
 
-			$range         = DDFW_Dashboard_Data::resolve_range( '30_days' ); // The dashboard covers the last 30 days.
+			$this->read_filters();
+
+			$range         = DDFW_Dashboard_Data::get_date_range(); // Any range from the date filter; this month by default.
+			$this->date    = $range;
 			$this->range   = [
 				'from'  => get_gmt_from_date( $range['from'] . ' 00:00:00' ),
 				'to'    => get_gmt_from_date( $range['to'] . ' 23:59:59' ),
 				'label' => $range['label'],
 			];
 			$this->metrics = $this->helper->remember(
-				'ddwcsub_dashboard_' . md5( $this->range['from'] . $this->range['to'] ),
+				'ddwcsub_dashboard_' . md5( $this->range['from'] . $this->range['to'] . wp_json_encode( $this->filter ) ),
 				function () {
 					return $this->helper->get_metrics( $this->range['from'], $this->range['to'] );
 				}
 			);
 
 			$this->render();
+		}
+
+		/**
+		 * Product and currency filters from the request, kept only when they match a choice.
+		 *
+		 * @return void
+		 */
+		protected function read_filters() {
+			$currencies = $this->helper->get_currency_options();
+			$products   = [];
+
+			foreach ( $this->helper->get_product_options() as $product ) {
+				$products[ $product['id'] ] = $product['name'];
+			}
+
+			// The filter form carries the nonce; any other visit shows every currency and product.
+			$ok       = isset( $_GET['ddwcsub_dash_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ddwcsub_dash_nonce'] ) ), 'ddwcsub_dashboard_filter' );
+			$currency = $ok && isset( $_GET['ddwcsub_currency'] ) ? strtoupper( sanitize_key( wp_unslash( $_GET['ddwcsub_currency'] ) ) ) : '';
+			$product  = $ok && isset( $_GET['ddwcsub_product'] ) ? absint( $_GET['ddwcsub_product'] ) : 0;
+
+			$this->filter  = [
+				'currency' => in_array( $currency, $currencies, true ) ? $currency : '',
+				'product'  => isset( $products[ $product ] ) ? $product : 0,
+			];
+			$this->choices = [
+				'currency' => $currencies,
+				'product'  => $products,
+			];
+
+			$this->helper->set_segment( $this->filter['currency'], $this->filter['product'] );
+		}
+
+		/**
+		 * Filters shown beside the date picker. The currency filter shows only when there is more than one currency.
+		 *
+		 * @return array
+		 */
+		protected function header_filters() {
+			$filters = [];
+
+			if ( count( $this->choices['currency'] ) > 1 ) {
+				$filters[] = [
+					'name'    => 'ddwcsub_currency',
+					'label'   => __( 'Currency', 'devdiggers-subscriptions-for-woocommerce' ),
+					'options' => [ '' => __( 'All currencies', 'devdiggers-subscriptions-for-woocommerce' ) ] + array_combine( $this->choices['currency'], $this->choices['currency'] ),
+					'value'   => $this->filter['currency'],
+				];
+			}
+
+			if ( $this->choices['product'] ) {
+				$filters[] = [
+					'name'    => 'ddwcsub_product',
+					'label'   => __( 'Product', 'devdiggers-subscriptions-for-woocommerce' ),
+					'options' => [ 0 => __( 'All products', 'devdiggers-subscriptions-for-woocommerce' ) ] + $this->choices['product'],
+					'value'   => $this->filter['product'],
+				];
+			}
+
+			return $filters;
+		}
+
+		/**
+		 * Price in the filtered currency, or the store currency.
+		 *
+		 * @param float $amount Amount.
+		 * @return string
+		 */
+		protected function price( $amount ) {
+			return wc_price( $amount, $this->filter['currency'] ? [ 'currency' => $this->filter['currency'] ] : [] );
 		}
 
 		/**
@@ -124,13 +220,17 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 			$prev     = [ ddwcsub_gmt( ddwcsub_ts( $from ) - $length ), ddwcsub_gmt( ddwcsub_ts( $from ) - 1 ) ];
 			$new_prev = $h->get_new_count( $prev[0], $prev[1] );
 			$rate_old = $h->get_churn_rate( $prev[0], $prev[1] );
+			$rescued  = $h->get_recovered( $from, $to );
+			$rescued0 = $h->get_recovered( $prev[0], $prev[1] );
 
 			new DDFW_Dashboard(
 				[
-					'columns'       => 4,
+					'columns'       => 5,
 					'header'        => [
-						'show_date_filter' => false,
-						'date_range'       => DDFW_Dashboard_Data::resolve_range( '30_days' ),
+						'date_range'       => $this->date,
+						'filters'          => $this->header_filters(),
+						// Rides along in the filter form, so read_filters() only trusts a submitted form.
+						'date_filter_extra' => [ 'ddwcsub_dash_nonce' => wp_create_nonce( 'ddwcsub_dashboard_filter' ) ],
 						/* translators: %s: current user display name. */
 						'welcome'  => esc_html__( 'Welcome back, %s! 👋🏻', 'devdiggers-subscriptions-for-woocommerce' ),
 						'subtitle' => esc_html__( 'Here is how your recurring revenue, renewals and retention are going.', 'devdiggers-subscriptions-for-woocommerce' ),
@@ -145,13 +245,13 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 					'summary_cards' => [
 						[
 							'title'       => esc_html__( 'MRR', 'devdiggers-subscriptions-for-woocommerce' ),
-							'value'       => wc_price( $m['mrr'] ),
+							'value'       => $this->price( $m['mrr'] ),
 							'value_type'  => 'html',
 							'change'      => $this->change( $m['mrr'], $m['mrr_start'] ),
 							'is_positive' => $m['mrr'] >= $m['mrr_start'],
-							'previous'    => wc_price( $m['mrr_start'] ),
+							'previous'    => $this->price( $m['mrr_start'] ),
 							/* translators: %s: annual run rate (MRR x 12) */
-							'note'        => sprintf( __( 'ARR %s', 'devdiggers-subscriptions-for-woocommerce' ), wc_price( 12 * $m['mrr'] ) ),
+							'note'        => sprintf( __( 'ARR %s', 'devdiggers-subscriptions-for-woocommerce' ), $this->price( 12 * $m['mrr'] ) ),
 							'icon'        => $this->icon( '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' ),
 						],
 						[
@@ -177,6 +277,17 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 							/* translators: %s: number of churned subscriptions */
 							'note'        => esc_html( sprintf( __( '%s ended', 'devdiggers-subscriptions-for-woocommerce' ), number_format_i18n( $m['churned'] ) ) ),
 							'icon'        => $this->icon( '<path d="M3 7l6 6 4-4 8 8"/><path d="M14 17h7v-7"/>' ),
+						],
+						[
+							'title'       => esc_html__( 'Recovered revenue', 'devdiggers-subscriptions-for-woocommerce' ),
+							'value'       => $this->price( $rescued['amount'] ),
+							'value_type'  => 'html',
+							'change'      => $this->change( $rescued['amount'], $rescued0['amount'] ),
+							'is_positive' => $rescued['amount'] >= $rescued0['amount'],
+							'previous'    => $this->price( $rescued0['amount'] ),
+							/* translators: %s: number of renewals paid after a failed attempt */
+							'note'        => esc_html( sprintf( _n( '%s renewal paid after a failed attempt', '%s renewals paid after a failed attempt', $rescued['count'], 'devdiggers-subscriptions-for-woocommerce' ), number_format_i18n( $rescued['count'] ) ) ),
+							'icon'        => $this->icon( '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>' ),
 						],
 					],
 					'charts'        => [
@@ -252,6 +363,16 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 							'render' => [ $this, 'render_upcoming' ],
 						],
 						[
+							'title'  => esc_html__( 'MRR movement', 'devdiggers-subscriptions-for-woocommerce' ),
+							'width'  => 'half',
+							'render' => [ $this, 'render_mrr_movement' ],
+						],
+						[
+							'title'  => esc_html__( 'Why subscriptions ended', 'devdiggers-subscriptions-for-woocommerce' ),
+							'width'  => 'half',
+							'render' => [ $this, 'render_churn_reasons' ],
+						],
+						[
 							'title'  => esc_html__( 'Reports', 'devdiggers-subscriptions-for-woocommerce' ),
 							'width'  => 'full',
 							'render' => [ $this, 'render_pro_reports' ],
@@ -270,15 +391,76 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 			?>
 			<p class="ddwcsub-pro-lead"><?php echo wp_kses_post( ddfw_get_pro_tag() ); ?> <?php esc_html_e( 'See what drives growth and churn with full subscription reports.', 'devdiggers-subscriptions-for-woocommerce' ); ?></p>
 			<ul class="ddwcsub-pro-list">
-				<li><?php esc_html_e( 'MRR movement: new, expansion, contraction, churn', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
 				<li><?php esc_html_e( 'Cohort retention and net revenue retention', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
-				<li><?php esc_html_e( 'Lifetime value, revenue per subscriber and recovered revenue', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
+				<li><?php esc_html_e( 'Lifetime value and revenue per subscriber', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
 				<li><?php esc_html_e( 'Renewal health: renewals at risk of failing, before they are due', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
-				<li><?php esc_html_e( 'Revenue forecast, top cancel reasons and cancellations saved', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
-				<li><?php esc_html_e( 'Any date range, compare any two periods, filter by product and currency, CSV export', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
+				<li><?php esc_html_e( 'Revenue forecast for the coming months and cancellations saved by retention offers', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
+				<li><?php esc_html_e( 'Compare any two periods and export to CSV', 'devdiggers-subscriptions-for-woocommerce' ); ?></li>
 			</ul>
 			<p><a class="button button-primary" href="<?php echo esc_url( ddwcsub_get_pro_url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Upgrade to Pro', 'devdiggers-subscriptions-for-woocommerce' ); ?></a></p>
 			<?php
+		}
+
+		/**
+		 * MRR movement of the range: what new, returning and upgraded subscriptions added and what ended and downgraded
+		 * subscriptions took away.
+		 *
+		 * @return void
+		 */
+		public function render_mrr_movement() {
+			$movement = $this->helper->get_mrr_movement( $this->range['from'], $this->range['to'] );
+			$labels   = [
+				'new'          => __( 'New', 'devdiggers-subscriptions-for-woocommerce' ),
+				'expansion'    => __( 'Expansion', 'devdiggers-subscriptions-for-woocommerce' ),
+				'reactivation' => __( 'Reactivation', 'devdiggers-subscriptions-for-woocommerce' ),
+				'contraction'  => __( 'Contraction', 'devdiggers-subscriptions-for-woocommerce' ),
+				'churn'        => __( 'Churn', 'devdiggers-subscriptions-for-woocommerce' ),
+			];
+			$items    = [];
+
+			if ( array_filter( $movement ) ) {
+				foreach ( $labels as $type => $label ) {
+					$items[] = [
+						'title'       => $label,
+						'value'       => $this->price( $movement[ $type ] ),
+						'value_class' => $movement[ $type ] > 0 ? 'positive' : ( $movement[ $type ] < 0 ? 'negative' : '' ),
+					];
+				}
+
+				$items[] = [
+					'title' => __( 'Net change', 'devdiggers-subscriptions-for-woocommerce' ),
+					'value' => $this->price( array_sum( $movement ) ),
+				];
+			}
+
+			DDFW_Dashboard::render_list( $items, __( 'No MRR changes in this period.', 'devdiggers-subscriptions-for-woocommerce' ), false );
+		}
+
+		/**
+		 * Why subscriptions ended in the range: cancel reasons the customers picked, failed payments and finished terms.
+		 *
+		 * @return void
+		 */
+		public function render_churn_reasons() {
+			$labels = wp_list_pluck( ddwcsub_get_reasons( false ), 'label' );
+			$labels = array_merge(
+				$labels,
+				[
+					'payment_failed' => __( 'Payment failed', 'devdiggers-subscriptions-for-woocommerce' ),
+					'expired'        => __( 'Term ended', 'devdiggers-subscriptions-for-woocommerce' ),
+					''               => __( 'No reason given', 'devdiggers-subscriptions-for-woocommerce' ),
+				]
+			);
+			$items  = [];
+
+			foreach ( $this->helper->get_churn_reasons( $this->range['from'], $this->range['to'] ) as $reason => $count ) {
+				$items[] = [
+					'title' => isset( $labels[ $reason ] ) ? $labels[ $reason ] : ucfirst( str_replace( [ '_', '-' ], ' ', $reason ) ), // A reason since removed from the settings.
+					'value' => esc_html( number_format_i18n( $count ) ),
+				];
+			}
+
+			DDFW_Dashboard::render_list( $items, __( 'No subscriptions ended in this period.', 'devdiggers-subscriptions-for-woocommerce' ), false );
 		}
 
 		/**
@@ -297,7 +479,19 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Template' ) ) {
 		 * @return void
 		 */
 		public function render_upcoming() {
-			$items = [];
+			$items    = [];
+			$upcoming = $this->metrics['upcoming'];
+
+			if ( $upcoming['count'] ) {
+				?>
+				<p class="ddwcsub-upcoming-total">
+					<?php
+					/* translators: 1: number of renewal charges, 2: expected revenue */
+					echo wp_kses_post( sprintf( _n( '%1$s renewal charge expected in the next 30 days, %2$s in total.', '%1$s renewal charges expected in the next 30 days, %2$s in total.', $upcoming['count'], 'devdiggers-subscriptions-for-woocommerce' ), number_format_i18n( $upcoming['count'] ), $this->price( $upcoming['revenue'] ) ) );
+					?>
+				</p>
+				<?php
+			}
 
 			foreach ( array_slice( $this->metrics['upcoming']['rows'], 0, 8 ) as $row ) {
 				$subscription = ddwcsub_get_subscription( $row['id'] );

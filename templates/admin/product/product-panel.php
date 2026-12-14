@@ -87,10 +87,4 @@ $ddwcsub_enabled = 'yes' === $product->get_meta( '_ddwcsub_enabled' );
 		?>
 	</div>
 
-	<div class="options_group ddwcsub-show-if-enabled ddwcsub-pro-product-features">
-		<p class="description ddwcsub-pro-note">
-			<?php esc_html_e( 'The separate Pro plugin adds several plans per product, prepaid plans, synced renewal dates, gift subscriptions and build-a-box.', 'devdiggers-subscriptions-for-woocommerce' ); ?>
-			<a href="<?php echo esc_url( ddwcsub_get_pro_url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Learn more', 'devdiggers-subscriptions-for-woocommerce' ); ?></a>
-		</p>
-	</div>
 </div>
