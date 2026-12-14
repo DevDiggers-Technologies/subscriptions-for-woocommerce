@@ -123,6 +123,12 @@ if ( ! class_exists( 'DDWCSUB_Admin_Dashboard' ) ) {
 				'capability'              => 'ddwcsub_manage_subscriptions',
 				'upgrade_url'             => ddwcsub_get_pro_url(),
 				'screen_options_callback' => [ $this, 'ddwcsub_add_screen_options' ],
+				'search'                  => [
+					'placeholder' => esc_html__( 'Search subscriptions, customers, orders and settings', 'devdiggers-subscriptions-for-woocommerce' ),
+					'index'       => [ $this, 'ddwcsub_search_index' ],
+					'callback'    => [ $this, 'ddwcsub_search_find' ],
+					'sources'     => [ 'orders', 'customers' ],
+				],
 				'menus'                   => [
 					'dashboard'     => [
 						'label'    => esc_html__( 'Dashboard', 'devdiggers-subscriptions-for-woocommerce' ),
@@ -176,6 +182,113 @@ if ( ! class_exists( 'DDWCSUB_Admin_Dashboard' ) ) {
 			}
 
 			$this->dashboard = new DDFW_Plugin_Dashboard( $args );
+		}
+
+		/**
+		 * What the header search matches in the browser: the subscription list by status.
+		 *
+		 * @return array Items for the framework search.
+		 */
+		public function ddwcsub_search_index() {
+			$list  = admin_url( 'admin.php?page=ddwcsub-dashboard&menu=subscriptions' );
+			$base  = add_query_arg( 'ddwcsub_nonce', wp_create_nonce( 'ddwcsub_nonce_action' ), $list );
+			$group = __( 'Subscription statuses', 'devdiggers-subscriptions-for-woocommerce' );
+			$words = __( 'subscriptions status filter', 'devdiggers-subscriptions-for-woocommerce' );
+			$items = [];
+
+			foreach ( ddwcsub_get_statuses() as $slug => $status ) {
+				$items[] = [
+					'title'    => $status['label'],
+					'url'      => add_query_arg( 'status', $slug, $base ),
+					'group'    => $group,
+					'meta'     => __( 'Subscriptions', 'devdiggers-subscriptions-for-woocommerce' ),
+					'keywords' => $words,
+				];
+			}
+
+			$items[] = [
+				'title'    => __( 'Payment problems', 'devdiggers-subscriptions-for-woocommerce' ),
+				'url'      => add_query_arg( 'status', 'failed', $base ),
+				'group'    => $group,
+				'meta'     => __( 'Subscriptions', 'devdiggers-subscriptions-for-woocommerce' ),
+				'keywords' => $words . ' ' . __( 'failed declined renewal payments dunning retry', 'devdiggers-subscriptions-for-woocommerce' ),
+			];
+
+			return $items;
+		}
+
+		/**
+		 * Live header search results: subscriptions by number, first order number, customer email or name, or
+		 * product.
+		 *
+		 * @param string $term What was typed.
+		 * @return array Groups for the framework search.
+		 */
+		public function ddwcsub_search_find( $term ) {
+			if ( ! ddwcsub_current_user_can() ) {
+				return [];
+			}
+
+			$limit = \DevDiggers\Framework\Includes\DDFW_Search::LIMIT;
+			$items = [];
+
+			foreach ( $this->ddwcsub_search_subscription_ids( $term, $limit ) as $id ) {
+				$subscription = ddwcsub_get_subscription( $id );
+
+				if ( ! $subscription ) {
+					continue;
+				}
+
+				$items[] = [
+					'title' => ddwcsub_number( $id ) . ' ' . $subscription->get_title(),
+					'url'   => admin_url( 'admin.php?page=ddwcsub-dashboard&menu=subscriptions&subscription-id=' . $id ),
+					'meta'  => implode(
+						' · ',
+						[
+							$subscription->get_customer_name(),
+							ddwcsub_get_status_label( $subscription->get_status() ),
+							wp_strip_all_tags( wc_price( $subscription->get_recurring_total(), [ 'currency' => $subscription->get_currency() ] ) ) . ' ' . ddwcsub_period_label( $subscription->get_period(), $subscription->get_interval() ),
+						]
+					),
+				];
+			}
+
+			return [
+				[
+					'label' => __( 'Subscriptions', 'devdiggers-subscriptions-for-woocommerce' ),
+					'items' => $items,
+				],
+			];
+		}
+
+		/**
+		 * Subscription IDs for a term, newest first: the list screen's own search (number, first order number,
+		 * email, billing name or address), then subscriptions whose products have that name.
+		 *
+		 * @param string $term  What was typed.
+		 * @param int    $limit Most IDs to return.
+		 * @return int[]
+		 */
+		protected function ddwcsub_search_subscription_ids( $term, $limit ) {
+			global $wpdb;
+
+			$ids = ddwcsub_subscriptions()->query(
+				[
+					'search'   => $term,
+					'per_page' => $limit,
+					'ids_only' => true,
+				]
+			);
+
+			if ( count( $ids ) < $limit && ! ctype_digit( ltrim( $term, '#' ) ) ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin table read for a live search.
+				$ids = array_merge( $ids, $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT subscription_id FROM {$wpdb->prefix}ddwcsub_subscription_items WHERE type = 'line' AND name LIKE %s ORDER BY subscription_id DESC LIMIT %d", '%' . $wpdb->esc_like( $term ) . '%', $limit ) ) );
+			}
+
+			$ids = array_unique( array_map( 'absint', $ids ) );
+			rsort( $ids );
+
+			return array_slice( $ids, 0, $limit );
 		}
 
 		/**
@@ -440,7 +553,10 @@ if ( ! class_exists( 'DDWCSUB_Admin_Dashboard' ) ) {
 						'planFee'       => esc_html__( '%s sign-up fee', 'devdiggers-subscriptions-for-woocommerce' ),
 						/* translators: %s: number of payments */
 						'planLength'    => esc_html__( 'ends after %s payments', 'devdiggers-subscriptions-for-woocommerce' ),
-						'planNone'      => esc_html__( 'No trial, fee or end', 'devdiggers-subscriptions-for-woocommerce' ),
+						/* translators: %s: minimum quantity */
+						'planMin'       => esc_html__( 'min. %s items', 'devdiggers-subscriptions-for-woocommerce' ),
+						'planFreeShip'  => esc_html__( 'free shipping', 'devdiggers-subscriptions-for-woocommerce' ),
+						'planNone'      => esc_html__( 'No trial, fee or limits', 'devdiggers-subscriptions-for-woocommerce' ),
 					],
 				]
 			);

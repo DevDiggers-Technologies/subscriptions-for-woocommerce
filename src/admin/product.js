@@ -7,7 +7,7 @@ import { on, enhance, ready } from './delegate';
 
 const $ = window.jQuery;
 
-// One line under "Trial, fee, length" that says what is set, updated as the fields change.
+// One line under "Trial, fee and more" that says what is set, updated as the fields change.
 const summarize = ( row ) => {
 	const value = ( selector ) => {
 		const field = row.querySelector( selector );
@@ -22,6 +22,8 @@ const summarize = ( row ) => {
 	const trial = value( 'input[name$="[trial_length]"]' );
 	const fee = value( 'input[name$="[signup_fee]"]' );
 	const length = value( 'input[name$="[length]"]' );
+	const min = value( 'input[name$="[min_qty]"]' );
+	const freeShip = row.querySelector( 'input[name$="[free_shipping]"]' );
 
 	if ( trial ) {
 		parts.push( ( i18n.planTrial || '%1$s-%2$s free trial' ).replace( '%1$s', trial ).replace( '%2$s', unitLabel() ) );
@@ -35,11 +37,17 @@ const summarize = ( row ) => {
 	if ( length ) {
 		parts.push( ( i18n.planLength || 'ends after %s payments' ).replace( '%s', length + 1 ) );
 	}
+	if ( freeShip && freeShip.checked ) {
+		parts.push( i18n.planFreeShip || 'free shipping' );
+	}
+	if ( min > 1 ) {
+		parts.push( ( i18n.planMin || 'min. %s items' ).replace( '%s', min ) );
+	}
 
 	const text = row.querySelector( '.ddwcsub-plan-summary-text' );
 
 	if ( text ) {
-		text.textContent = parts.length ? parts.join( ' · ' ) : i18n.planNone || 'No trial, fee or end';
+		text.textContent = parts.length ? parts.join( ' · ' ) : i18n.planNone || 'No trial, fee or limits';
 	}
 };
 

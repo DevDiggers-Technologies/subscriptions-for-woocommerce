@@ -6,7 +6,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: "
 "https://wordpress.org/support/plugin/devdiggers-subscriptions-for-"
 "woocommerce\n"
-"POT-Creation-Date: 2026-12-12 11:17:54+00:00\n"
+"POT-Creation-Date: 2026-12-14 10:09:06+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -37,11 +37,11 @@ msgstr ""
 msgid "DevDiggers Subscriptions for WooCommerce"
 msgstr ""
 
-#: functions.php:143 includes/admin-dashboard.php:128
+#: functions.php:143 includes/admin-dashboard.php:134
 msgid "Dashboard"
 msgstr ""
 
-#: functions.php:145 includes/admin-dashboard.php:148
+#: functions.php:145 includes/admin-dashboard.php:154
 msgid "Configuration"
 msgstr ""
 
@@ -96,29 +96,41 @@ msgstr ""
 msgid "Choose a subscription plan."
 msgstr ""
 
-#: helper/checkout/cart-helper.php:262
+#: helper/checkout/cart-helper.php:226
+#. translators: 1: billing schedule, e.g. "every 2 months", 2: minimum
+#. quantity, 3: items still needed
+msgid ""
+"Subscriptions delivered %1$s need at least %2$d items. Add %3$d more item "
+"to continue."
+msgid_plural ""
+"Subscriptions delivered %1$s need at least %2$d items. Add %3$d more items "
+"to continue."
+msgstr[0] ""
+msgstr[1] ""
+
+#: helper/checkout/cart-helper.php:310
 msgid "free shipping on renewals"
 msgstr ""
 
-#: helper/checkout/cart-helper.php:262
+#: helper/checkout/cart-helper.php:310
 msgid "shipped with the first order only"
 msgstr ""
 
-#: helper/checkout/cart-helper.php:288
+#: helper/checkout/cart-helper.php:336
 #. translators: %s: coupon code
 msgid "Coupon %s also lowers every renewal."
 msgstr ""
 
-#: helper/checkout/cart-helper.php:322
+#: helper/checkout/cart-helper.php:370
 #. translators: %s: amount and frequency, e.g. "$18.75 every 3 months"
 msgid "%s including shipping"
 msgstr ""
 
-#: helper/checkout/cart-helper.php:329
+#: helper/checkout/cart-helper.php:377
 msgid "plus tax"
 msgstr ""
 
-#: helper/checkout/cart-helper.php:333
+#: helper/checkout/cart-helper.php:381
 #. translators: 1: amounts and frequencies, 2: store name
 msgid ""
 "I agree that my subscription renews automatically and I will be charged "
@@ -126,69 +138,73 @@ msgid ""
 "the cancellation page of %2$s."
 msgstr ""
 
-#: helper/checkout/cart-helper.php:334
+#: helper/checkout/cart-helper.php:382
 msgid "the subscription price"
 msgstr ""
 
-#: helper/checkout/order-helper.php:227
+#: helper/checkout/order-helper.php:232
 msgid "Customer agreed to the automatic renewal terms at checkout."
 msgstr ""
 
-#: helper/checkout/order-helper.php:292
+#: helper/checkout/order-helper.php:297
 msgid ""
 "No reusable payment method was saved at checkout, so renewals use pay "
 "links. The customer can add a card in their account."
 msgstr ""
 
-#: helper/checkout/order-helper.php:296
+#: helper/checkout/order-helper.php:301
 msgid "First payment received. Subscription started."
 msgstr ""
 
-#: helper/checkout/order-helper.php:344
+#: helper/checkout/order-helper.php:349
 #. translators: %s: subscription numbers
 msgid ""
 "Purchase limit: this customer already had subscription %s when this one "
 "started. Refund or cancel one if needed."
 msgstr ""
 
-#: helper/checkout/order-helper.php:408
+#: helper/checkout/order-helper.php:413
 msgid "The first order was canceled, so the subscription did not start."
 msgstr ""
 
-#: helper/checkout/order-helper.php:415
+#: helper/checkout/order-helper.php:420
 #. translators: %d: order number
 msgid "The first order #%d was fully refunded, so the subscription was canceled."
 msgstr ""
 
-#: helper/checkout/order-helper.php:417
+#: helper/checkout/order-helper.php:422
 #. translators: %d: order number
 msgid ""
 "The first order #%d was canceled by the store, so the subscription was "
 "canceled."
 msgstr ""
 
-#: helper/plan/plan-helper.php:229
+#: helper/plan/plan-helper.php:245
 #. translators: %d: percent saved
 msgid "Save %d%%"
 msgstr ""
 
-#: helper/plan/plan-helper.php:247
+#: helper/plan/plan-helper.php:263
 #. translators: 1: number, 2: period
 msgid "%1$d-%2$s free trial"
 msgstr ""
 
-#: helper/plan/plan-helper.php:255 includes/admin-dashboard.php:440
+#: helper/plan/plan-helper.php:271 includes/admin-dashboard.php:553
 #. translators: %s: fee
 #. translators: %s: amount
 msgid "%s sign-up fee"
 msgstr ""
 
-#: helper/plan/plan-helper.php:260
+#: helper/plan/plan-helper.php:276
 #. translators: %d: number of payments
 msgid "ends after %d payment"
 msgid_plural "ends after %d payments"
 msgstr[0] ""
 msgstr[1] ""
+
+#: helper/plan/plan-helper.php:280 includes/admin-dashboard.php:558
+msgid "free shipping"
+msgstr ""
 
 #: helper/renewal/renewal-helper.php:135
 msgid "All payments of the plan are made. The subscription ended."
@@ -628,8 +644,8 @@ msgstr ""
 #: includes/admin/woo-screens-functions.php:979
 #: includes/admin/woo-screens-functions.php:1095
 #: includes/admin/woo-screens-functions.php:1210 includes/emails/email.php:270
-#: includes/front/front-functions.php:403
-#: includes/front/front-functions.php:434 includes/global-functions.php:96
+#: includes/front/front-functions.php:460
+#: includes/front/front-functions.php:491 includes/global-functions.php:96
 #: includes/integrations/privacy.php:95
 #: templates/admin/configuration/configuration-template.php:629
 #: templates/admin/subscription/subscriptions-list-template.php:180
@@ -673,7 +689,7 @@ msgstr ""
 
 #: includes/admin/product-hooks.php:214
 #: templates/admin/configuration/configuration-template.php:507
-#: templates/admin/product/plan-fields.php:33
+#: templates/admin/product/plan-fields.php:38
 msgid "Every"
 msgstr ""
 
@@ -690,7 +706,7 @@ msgid "Discount percent"
 msgstr ""
 
 #: includes/admin/product-hooks.php:222
-#: templates/admin/product/plan-fields.php:48
+#: templates/admin/product/plan-fields.php:53
 msgid "% off"
 msgstr ""
 
@@ -853,7 +869,7 @@ msgstr ""
 
 #: includes/admin/setup-wizard.php:217
 #: includes/admin/woo-screens-functions.php:664
-#: includes/admin-dashboard.php:154
+#: includes/admin-dashboard.php:160
 #: templates/admin/configuration/configuration-template.php:346
 #: templates/admin/dashboard/dashboard-template.php:306
 msgid "Renewals"
@@ -1143,9 +1159,11 @@ msgstr ""
 #: includes/admin/woo-screens-functions.php:1458
 #: includes/admin/woo-screens-functions.php:1464
 #: includes/admin-dashboard.php:120 includes/admin-dashboard.php:122
-#: includes/admin-dashboard.php:133 includes/admin-dashboard.php:236
-#: includes/globals-variables.php:22 includes/integrations/privacy.php:38
-#: includes/integrations/privacy.php:53 includes/integrations/privacy.php:133
+#: includes/admin-dashboard.php:139 includes/admin-dashboard.php:204
+#: includes/admin-dashboard.php:213 includes/admin-dashboard.php:258
+#: includes/admin-dashboard.php:349 includes/globals-variables.php:22
+#: includes/integrations/privacy.php:38 includes/integrations/privacy.php:53
+#: includes/integrations/privacy.php:133
 #: templates/admin/subscription/subscription-view-template.php:104
 msgid "Subscriptions"
 msgstr ""
@@ -1224,6 +1242,7 @@ msgid "Renewals in the next 7 days"
 msgstr ""
 
 #: includes/admin/woo-screens-functions.php:1313
+#: includes/admin-dashboard.php:210
 #: templates/admin/subscription/subscriptions-list-template.php:167
 msgid "Payment problems"
 msgstr ""
@@ -1392,239 +1411,260 @@ msgstr ""
 msgid "The revenue rebuild started. It runs in batches in the background."
 msgstr ""
 
-#: includes/admin-dashboard.php:138
+#: includes/admin-dashboard.php:127
+msgid "Search subscriptions, customers, orders and settings"
+msgstr ""
+
+#: includes/admin-dashboard.php:144
 #: templates/admin/dashboard/dashboard-template.php:376
 msgid "Reports"
 msgstr ""
 
-#: includes/admin-dashboard.php:143
+#: includes/admin-dashboard.php:149
 msgid "Retention"
 msgstr ""
 
-#: includes/admin-dashboard.php:151
+#: includes/admin-dashboard.php:157
 #: templates/admin/configuration/configuration-template.php:248
 msgid "General"
 msgstr ""
 
-#: includes/admin-dashboard.php:152
+#: includes/admin-dashboard.php:158
 msgid "Subscribe & Save"
 msgstr ""
 
-#: includes/admin-dashboard.php:153
+#: includes/admin-dashboard.php:159
 #: templates/admin/configuration/configuration-template.php:321
 msgid "Checkout"
 msgstr ""
 
-#: includes/admin-dashboard.php:155
+#: includes/admin-dashboard.php:161
 msgid "Customer Actions"
 msgstr ""
 
-#: includes/admin-dashboard.php:156
+#: includes/admin-dashboard.php:162
 msgid "Cancellation"
 msgstr ""
 
-#: includes/admin-dashboard.php:157
+#: includes/admin-dashboard.php:163
 msgid "Failed Payments"
 msgstr ""
 
-#: includes/admin-dashboard.php:158
+#: includes/admin-dashboard.php:164
 msgid "Reminders & Legal"
 msgstr ""
 
-#: includes/admin-dashboard.php:159
+#: includes/admin-dashboard.php:165
 #: templates/admin/configuration/configuration-template.php:666
 msgid "Emails"
 msgstr ""
 
-#: includes/admin-dashboard.php:160
+#: includes/admin-dashboard.php:166
 #: templates/admin/configuration/shortcodes-template.php:31
 msgid "Shortcodes"
 msgstr ""
 
-#: includes/admin-dashboard.php:161
+#: includes/admin-dashboard.php:167
 msgid "Integrations"
 msgstr ""
 
-#: includes/admin-dashboard.php:162
+#: includes/admin-dashboard.php:168
 #: templates/admin/configuration/configuration-template.php:554
 msgid "Advanced"
 msgstr ""
 
-#: includes/admin-dashboard.php:163
+#: includes/admin-dashboard.php:169
 msgid "Migration"
 msgstr ""
 
-#: includes/admin-dashboard.php:189
+#: includes/admin-dashboard.php:195
+msgid "Subscription statuses"
+msgstr ""
+
+#: includes/admin-dashboard.php:196
+msgid "subscriptions status filter"
+msgstr ""
+
+#: includes/admin-dashboard.php:214
+msgid "failed declined renewal payments dunning retry"
+msgstr ""
+
+#: includes/admin-dashboard.php:302
 msgid "Results per page"
 msgstr ""
 
-#: includes/admin-dashboard.php:237
+#: includes/admin-dashboard.php:350
 msgid "Export CSV"
 msgstr ""
 
-#: includes/admin-dashboard.php:246
+#: includes/admin-dashboard.php:359
 msgid "Search"
 msgstr ""
 
-#: includes/admin-dashboard.php:261
+#: includes/admin-dashboard.php:374
 msgid "Save subscribers before they cancel"
 msgstr ""
 
-#: includes/admin-dashboard.php:262
+#: includes/admin-dashboard.php:375
 msgid ""
 "Free asks why a customer is leaving. Pro answers with the right offer for "
 "that reason and wins lost customers back on its own."
 msgstr ""
 
-#: includes/admin-dashboard.php:264
+#: includes/admin-dashboard.php:377
 msgid ""
 "Cancellation offers per reason: discount, pause, skip, swap or a cheaper "
 "plan"
 msgstr ""
 
-#: includes/admin-dashboard.php:265
+#: includes/admin-dashboard.php:378
 msgid "Retention rules by product, plan, tenure or order value, with priorities"
 msgstr ""
 
-#: includes/admin-dashboard.php:266
+#: includes/admin-dashboard.php:379
 msgid "A/B test offers and see which one saves the most revenue"
 msgstr ""
 
-#: includes/admin-dashboard.php:267
+#: includes/admin-dashboard.php:380
 msgid "Win-back emails with a coupon after a customer cancels"
 msgstr ""
 
-#: includes/admin-dashboard.php:268
+#: includes/admin-dashboard.php:381
 msgid "Offer stats: shown, accepted and revenue saved"
 msgstr ""
 
-#: includes/admin-dashboard.php:281
+#: includes/admin-dashboard.php:394
 msgid "Know exactly how your subscription business grows"
 msgstr ""
 
-#: includes/admin-dashboard.php:282
+#: includes/admin-dashboard.php:395
 msgid ""
 "The dashboard shows any date range you pick. Reports go deeper, so you can "
 "see what drives growth and what drives churn."
 msgstr ""
 
-#: includes/admin-dashboard.php:284
+#: includes/admin-dashboard.php:397
 #: templates/admin/dashboard/dashboard-template.php:394
 msgid "Cohort retention and net revenue retention"
 msgstr ""
 
-#: includes/admin-dashboard.php:285
+#: includes/admin-dashboard.php:398
 msgid ""
 "Lifetime value, revenue per subscriber and a revenue forecast for the "
 "coming months"
 msgstr ""
 
-#: includes/admin-dashboard.php:286
+#: includes/admin-dashboard.php:399
 msgid "Renewal health and cancellations saved by retention offers"
 msgstr ""
 
-#: includes/admin-dashboard.php:287
+#: includes/admin-dashboard.php:400
 #: templates/admin/dashboard/dashboard-template.php:398
 msgid "Compare any two periods and export to CSV"
 msgstr ""
 
-#: includes/admin-dashboard.php:288
+#: includes/admin-dashboard.php:401
 msgid "Weekly summary email"
 msgstr ""
 
-#: includes/admin-dashboard.php:301
+#: includes/admin-dashboard.php:414
 msgid "Move your subscribers over without asking them to sign up again"
 msgstr ""
 
-#: includes/admin-dashboard.php:302
+#: includes/admin-dashboard.php:415
 msgid ""
 "Bring active subscriptions from another plugin, with their saved cards, so "
 "renewals keep charging on the same dates."
 msgstr ""
 
-#: includes/admin-dashboard.php:304
+#: includes/admin-dashboard.php:417
 msgid "Import from WooCommerce Subscriptions and other subscription plugins"
 msgstr ""
 
-#: includes/admin-dashboard.php:305
+#: includes/admin-dashboard.php:418
 msgid "Keeps Stripe and PayPal payment tokens, dates and renewal history"
 msgstr ""
 
-#: includes/admin-dashboard.php:306
+#: includes/admin-dashboard.php:419
 msgid "Dry run first, then import in batches"
 msgstr ""
 
-#: includes/admin-dashboard.php:307
+#: includes/admin-dashboard.php:420
 msgid "CSV import for subscriptions from anywhere else"
 msgstr ""
 
-#: includes/admin-dashboard.php:371
+#: includes/admin-dashboard.php:484
 msgid "Connect subscriptions to the rest of your store"
 msgstr ""
 
-#: includes/admin-dashboard.php:372
+#: includes/admin-dashboard.php:485
 msgid "Reward loyal subscribers, refund to store credit and connect your own tools."
 msgstr ""
 
-#: includes/admin-dashboard.php:374
+#: includes/admin-dashboard.php:487
 msgid ""
 "Wallet: refund renewals to store credit and let customers pay renewals from "
 "their wallet"
 msgstr ""
 
-#: includes/admin-dashboard.php:375
+#: includes/admin-dashboard.php:488
 msgid "LoyaltyX: points on every renewal and points offers in the cancel flow"
 msgstr ""
 
-#: includes/admin-dashboard.php:376
+#: includes/admin-dashboard.php:489
 msgid "Returns: send subscription returns and EU withdrawals through one flow"
 msgstr ""
 
-#: includes/admin-dashboard.php:377
+#: includes/admin-dashboard.php:490
 msgid "REST API, webhooks and AI assistant (MCP) tools for your subscriptions"
 msgstr ""
 
-#: includes/admin-dashboard.php:378
+#: includes/admin-dashboard.php:491
 msgid "More gateways: Square, Mollie, Razorpay and Wallet"
 msgstr ""
 
-#: includes/admin-dashboard.php:432
+#: includes/admin-dashboard.php:545
 msgid "Delete this permanently? This cannot be undone."
 msgstr ""
 
-#: includes/admin-dashboard.php:433
+#: includes/admin-dashboard.php:546
 msgid ""
 "Cancel this subscription now? The customer is emailed and no more payments "
 "are taken."
 msgstr ""
 
-#: includes/admin-dashboard.php:434
+#: includes/admin-dashboard.php:547
 msgid "Refund the last renewal through the payment gateway? This cannot be undone."
 msgstr ""
 
-#: includes/admin-dashboard.php:435
+#: includes/admin-dashboard.php:548
 msgid "Charge the customer's saved payment method now?"
 msgstr ""
 
-#: includes/admin-dashboard.php:436
+#: includes/admin-dashboard.php:549
 msgid "Remove"
 msgstr ""
 
-#: includes/admin-dashboard.php:438
+#: includes/admin-dashboard.php:551
 #. translators: 1: number, 2: day/week/month/year
 msgid "%1$s-%2$s free trial"
 msgstr ""
 
-#: includes/admin-dashboard.php:442
+#: includes/admin-dashboard.php:555
 #. translators: %s: number of payments
 msgid "ends after %s payments"
 msgstr ""
 
-#: includes/admin-dashboard.php:443 templates/admin/product/plan-fields.php:66
-msgid "No trial, fee or end"
+#: includes/admin-dashboard.php:557
+#. translators: %s: minimum quantity
+msgid "min. %s items"
 msgstr ""
 
-#: includes/admin-dashboard.php:461
+#: includes/admin-dashboard.php:559 templates/admin/product/plan-fields.php:71
+msgid "No trial, fee or limits"
+msgstr ""
+
+#: includes/admin-dashboard.php:577
 #. translators: %s: five-star link
 msgid ""
 "If you really like our plugin, please leave us a %s rating, we'll really "
@@ -2258,133 +2298,138 @@ msgid ""
 "complete or empty your cart first."
 msgstr ""
 
-#: includes/front/front-functions.php:407
+#: includes/front/front-functions.php:344
+#: templates/admin/product/plan-fields.php:114
+msgid "Free shipping"
+msgstr ""
+
+#: includes/front/front-functions.php:464
 #. translators: %s: date
 msgid "first payment %s"
 msgstr ""
 
-#: includes/front/front-functions.php:409
+#: includes/front/front-functions.php:466
 #. translators: %s: date
 msgid "first renewal %s"
 msgstr ""
 
-#: includes/front/front-functions.php:490 includes/front/store-api.php:155
+#: includes/front/front-functions.php:547 includes/front/store-api.php:155
 #: assets/js/blocks.js:50
 msgid "Please agree to the automatic renewal terms to subscribe."
 msgstr ""
 
-#: includes/front/front-functions.php:570
+#: includes/front/front-functions.php:627
 #: templates/admin/subscription/subscription-view-template.php:98
 #. translators: %s: subscription number
 msgid "Subscription %s"
 msgstr ""
 
-#: includes/front/front-functions.php:590
+#: includes/front/front-functions.php:647
 msgid "This subscription was not found in your account."
 msgstr ""
 
-#: includes/front/front-functions.php:748
-#: includes/front/front-functions.php:763
-#: includes/front/front-functions.php:1004
-#: includes/front/front-functions.php:1011
-#: includes/front/front-functions.php:1106
+#: includes/front/front-functions.php:805
+#: includes/front/front-functions.php:820
+#: includes/front/front-functions.php:1061
+#: includes/front/front-functions.php:1068
+#: includes/front/front-functions.php:1163
 msgid "The page expired. Please try again."
 msgstr ""
 
-#: includes/front/front-functions.php:769
+#: includes/front/front-functions.php:826
 msgid "You cannot change this subscription."
 msgstr ""
 
-#: includes/front/front-functions.php:770
+#: includes/front/front-functions.php:827
 msgid "Not allowed"
 msgstr ""
 
-#: includes/front/front-functions.php:801
+#: includes/front/front-functions.php:858
 msgid "The products of this subscription are no longer available."
 msgstr ""
 
-#: includes/front/front-functions.php:815
+#: includes/front/front-functions.php:872
 msgid "Your address is updated."
 msgstr ""
 
-#: includes/front/front-functions.php:816
+#: includes/front/front-functions.php:873
 msgid "Your payment method is updated."
 msgstr ""
 
-#: includes/front/front-functions.php:817
+#: includes/front/front-functions.php:874
 msgid "Your subscription will continue."
 msgstr ""
 
-#: includes/front/front-functions.php:818
+#: includes/front/front-functions.php:875
 msgid ""
 "We received your withdrawal. A confirmation with the date and time is on "
 "its way by email."
 msgstr ""
 
-#: includes/front/front-functions.php:821
+#: includes/front/front-functions.php:878
 msgid "Done."
 msgstr ""
 
-#: includes/front/front-functions.php:854
+#: includes/front/front-functions.php:911
 msgid "The customer started subscribing again (products added to the cart)."
 msgstr ""
 
-#: includes/front/front-functions.php:904
+#: includes/front/front-functions.php:961
 #. translators: %s: date
 msgid ""
 "Your subscription is canceled. It stays active until %s and will not renew. "
 "A confirmation is on its way by email."
 msgstr ""
 
-#: includes/front/front-functions.php:905
+#: includes/front/front-functions.php:962
 msgid "Your subscription is canceled. A confirmation is on its way by email."
 msgstr ""
 
-#: includes/front/front-functions.php:919
+#: includes/front/front-functions.php:976
 msgid "Canceled through the cancel flow."
 msgstr ""
 
-#: includes/front/front-functions.php:1000
+#: includes/front/front-functions.php:1057
 msgid "This page is not available."
 msgstr ""
 
-#: includes/front/front-functions.php:1023
+#: includes/front/front-functions.php:1080
 msgid "Enter your name and the email address of your subscription."
 msgstr ""
 
-#: includes/front/front-functions.php:1031
-#: includes/front/front-functions.php:1064
+#: includes/front/front-functions.php:1088
+#: includes/front/front-functions.php:1121
 msgid "Too many requests. Please wait 15 minutes and try again."
 msgstr ""
 
-#: includes/front/front-functions.php:1056
+#: includes/front/front-functions.php:1113
 msgid "The page expired. Please fill in the form again."
 msgstr ""
 
-#: includes/front/front-functions.php:1091
+#: includes/front/front-functions.php:1148
 msgid ""
 "This link has expired or was already used. Please send your cancellation "
 "again."
 msgstr ""
 
-#: includes/front/front-functions.php:1099
+#: includes/front/front-functions.php:1156
 msgid "This subscription can no longer be canceled here. Please contact us."
 msgstr ""
 
-#: includes/front/front-functions.php:1103
+#: includes/front/front-functions.php:1160
 #. translators: %s: subscription number
 msgid ""
 "Subscription %s is canceled. We sent a confirmation with the end date to "
 "its email address."
 msgstr ""
 
-#: includes/front/front-functions.php:1184
+#: includes/front/front-functions.php:1241
 msgid ""
 "Cancellation requested on the cancellation page. A confirmation link was "
 "emailed to the subscription's email address."
 msgstr ""
 
-#: includes/front/front-functions.php:1236
+#: includes/front/front-functions.php:1293
 msgid "Canceled on the cancellation page."
 msgstr ""
 
@@ -3924,60 +3969,87 @@ msgstr[1] ""
 msgid "No renewals in the next 30 days."
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:36
+#: templates/admin/product/plan-fields.php:30
+#. translators: %d: minimum quantity
+msgid "min. %d items"
+msgstr ""
+
+#: templates/admin/product/plan-fields.php:41
 msgid "Billing period"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:45
+#: templates/admin/product/plan-fields.php:50
 msgid "Subscription price"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:47
+#: templates/admin/product/plan-fields.php:52
 msgid "Discount type"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:49
+#: templates/admin/product/plan-fields.php:54
 msgid "Amount off"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:50
+#: templates/admin/product/plan-fields.php:55
 msgid "Set price"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:64
-msgid "Trial, fee, length"
+#: templates/admin/product/plan-fields.php:69
+msgid "Trial, fee and more"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:71
+#: templates/admin/product/plan-fields.php:76
 msgid "Free trial"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:74
+#: templates/admin/product/plan-fields.php:79
 msgid "Free trial unit"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:80
+#: templates/admin/product/plan-fields.php:85
 msgid "Free before the first charge. 0 = no trial."
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:83
+#: templates/admin/product/plan-fields.php:88
 msgid "Sign-up fee"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:88
+#: templates/admin/product/plan-fields.php:93
 msgid "Added to the first payment only."
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:91
+#: templates/admin/product/plan-fields.php:96
 msgid "Ends after"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:94
+#: templates/admin/product/plan-fields.php:99
 msgid "renewals"
 msgstr ""
 
-#: templates/admin/product/plan-fields.php:96
+#: templates/admin/product/plan-fields.php:101
 msgid "After the first payment; 11 = 12 payments. 0 = until canceled."
+msgstr ""
+
+#: templates/admin/product/plan-fields.php:104
+msgid "Minimum quantity"
+msgstr ""
+
+#: templates/admin/product/plan-fields.php:107
+msgid "items"
+msgstr ""
+
+#: templates/admin/product/plan-fields.php:109
+msgid "Per delivery, any mix of products on this schedule. 0 = no minimum."
+msgstr ""
+
+#: templates/admin/product/plan-fields.php:112
+#: templates/admin/subscription/subscription-view-template.php:189
+#: templates/admin/subscription/subscription-view-template.php:344
+msgid "Shipping"
+msgstr ""
+
+#: templates/admin/product/plan-fields.php:116
+msgid "On the first order and every renewal."
 msgstr ""
 
 #: templates/admin/product/product-panel.php:32
@@ -4100,11 +4172,6 @@ msgstr ""
 
 #: templates/admin/subscription/subscription-view-template.php:179
 msgid "View profile"
-msgstr ""
-
-#: templates/admin/subscription/subscription-view-template.php:189
-#: templates/admin/subscription/subscription-view-template.php:344
-msgid "Shipping"
 msgstr ""
 
 #: templates/admin/subscription/subscription-view-template.php:193
@@ -4556,15 +4623,20 @@ msgstr ""
 msgid "Subscribe"
 msgstr ""
 
-#: templates/front/product-plans.php:26
+#: templates/front/product-plans.php:28
+#. translators: %d: minimum quantity
+msgid "min. %d items per delivery"
+msgstr ""
+
+#: templates/front/product-plans.php:30
 msgid "Cancel anytime"
 msgstr ""
 
-#: templates/front/product-plans.php:36
+#: templates/front/product-plans.php:41
 msgid "Purchase options"
 msgstr ""
 
-#: templates/front/product-plans.php:65
+#: templates/front/product-plans.php:70
 #. translators: %s: amount due today
 msgid "Due today: %s"
 msgstr ""

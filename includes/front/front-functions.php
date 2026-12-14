@@ -289,6 +289,63 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 					return;
 				}
 			}
+
+			$error = DDWCSUB_Cart_Helper::min_qty_error();
+
+			if ( $error ) {
+				wc_add_notice( $error, 'error' );
+			}
+		}
+
+		/**
+		 * Plans with free shipping: when everything in the package that ships is on such a plan, offer shipping free.
+		 * The store's own free method (or local pickup) is kept; otherwise the first paid rate becomes "Free shipping".
+		 *
+		 * @param \WC_Shipping_Rate[] $rates Rates.
+		 * @param array               $package Package.
+		 * @return \WC_Shipping_Rate[]
+		 */
+		public function ddwcsub_free_shipping_rates( $rates, $package ) {
+			$ships = false;
+
+			foreach ( isset( $package['contents'] ) ? (array) $package['contents'] : [] as $item ) {
+				if ( empty( $item['data'] ) || ! $item['data']->needs_shipping() ) {
+					continue;
+				}
+
+				if ( empty( $item['ddwcsub']['plan'] ) || ! DDWCSUB_Plan_Helper::normalize( $item['ddwcsub']['plan'] )['free_shipping'] ) {
+					return $rates;
+				}
+
+				$ships = true;
+			}
+
+			if ( ! $ships || ! $rates ) {
+				return $rates;
+			}
+
+			$free       = [];
+			$paid       = null;
+			$store_free = false;
+
+			foreach ( $rates as $id => $rate ) {
+				if ( (float) $rate->get_cost() > 0 ) {
+					$paid = $paid ? $paid : $rate;
+					continue;
+				}
+
+				$free[ $id ] = $rate;
+				$store_free  = $store_free || 'free_shipping' === $rate->get_method_id();
+			}
+
+			if ( $paid && ! $store_free ) {
+				$paid->set_cost( 0 );
+				$paid->set_taxes( [] );
+				$paid->set_label( __( 'Free shipping', 'devdiggers-subscriptions-for-woocommerce' ) );
+				$free = [ $paid->get_id() => $paid ] + $free;
+			}
+
+			return $free;
 		}
 
 		/**

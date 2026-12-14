@@ -36,6 +36,8 @@ if ( ! class_exists( 'DDWCSUB_Plan_Helper' ) ) {
 					'trial_period'  => 'day',
 					'signup_fee'    => 0,
 					'length'        => 0,
+					'min_qty'       => 0,
+					'free_shipping' => 0,
 				]
 			);
 
@@ -50,7 +52,21 @@ if ( ! class_exists( 'DDWCSUB_Plan_Helper' ) ) {
 				'trial_period'  => in_array( $plan['trial_period'], $periods, true ) ? $plan['trial_period'] : 'day',
 				'signup_fee'    => max( 0, (float) wc_format_decimal( $plan['signup_fee'] ) ),
 				'length'        => absint( $plan['length'] ),
+				'min_qty'       => absint( $plan['min_qty'] ) > 1 ? min( 999, absint( $plan['min_qty'] ) ) : 0,
+				'free_shipping' => wc_string_to_bool( $plan['free_shipping'] ) ? 1 : 0,
 			];
+		}
+
+		/**
+		 * Items on plans with the same key become one subscription (and share the plan's minimum quantity).
+		 *
+		 * @param array $plan Plan.
+		 * @return string
+		 */
+		public static function group_key( $plan ) {
+			$plan = self::normalize( $plan );
+
+			return implode( '|', [ $plan['period'], $plan['interval'], $plan['trial_length'], $plan['trial_period'], $plan['length'] ] );
 		}
 
 		/**
@@ -240,7 +256,6 @@ if ( ! class_exists( 'DDWCSUB_Plan_Helper' ) ) {
 			$plan  = self::normalize( $plan );
 			$parts = [ ucfirst( ddwcsub_period_label( $plan['period'], $plan['interval'] ) ) ];
 
-
 			if ( $plan['trial_length'] ) {
 				$parts[] = sprintf(
 					/* translators: 1: number, 2: period */
@@ -258,6 +273,10 @@ if ( ! class_exists( 'DDWCSUB_Plan_Helper' ) ) {
 			if ( $plan['length'] ) {
 				/* translators: %d: number of payments */
 				$parts[] = sprintf( _n( 'ends after %d payment', 'ends after %d payments', $plan['length'] + 1, 'devdiggers-subscriptions-for-woocommerce' ), $plan['length'] + 1 );
+			}
+
+			if ( $plan['free_shipping'] ) {
+				$parts[] = __( 'free shipping', 'devdiggers-subscriptions-for-woocommerce' );
 			}
 
 			return implode( ' · ', $parts );
