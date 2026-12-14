@@ -3,6 +3,7 @@ import './framework.less';
 import * as turbo from './turbo';
 import { config as turboConfig } from './turbo/config';
 import { initDatePickers } from './date-picker';
+import { initSearch } from './search';
 
 // For plugins that add date fields after load ( a repeater row ): ddfwInitDatePickers( row ).
 window.ddfwInitDatePickers = initDatePickers;
@@ -602,5 +603,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     ddfwInitView(document);
+    initSearch();
     turbo.boot(ddfwInitView);
 });

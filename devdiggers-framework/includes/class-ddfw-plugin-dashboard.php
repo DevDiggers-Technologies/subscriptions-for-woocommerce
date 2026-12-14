@@ -66,6 +66,8 @@ if ( ! class_exists( 'DDFW_Plugin_Dashboard' ) ) {
 
 				static::$dashboard_slugs[] = $this->plugin_dashboard_slug;
 
+				DDFW_Search::register( $this->plugin_dashboard_slug, $args );
+
 				add_action( 'admin_menu', [ $this, 'add_plugin_submenu' ], 20 );
 				add_action( 'admin_head', [ $this, 'ddfw_admin_head' ] );
 				add_action( 'admin_enqueue_scripts', [ $this, 'add_turbo_config' ], 20 );
