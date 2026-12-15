@@ -21,8 +21,8 @@ $ddwcsub_save  = DDWCSUB_Plan_Helper::get_savings_label( $product, $plan );
 $ddwcsub_label = ddwcsub_price_period( $plan['period'], $plan['interval'] );
 // With nothing to save, "Subscribe & save" would promise a discount that is not there.
 $ddwcsub_title = $ddwcsub_save || __( 'Subscribe & save', 'devdiggers-subscriptions-for-woocommerce' ) !== $labels['subscribe'] ? $labels['subscribe'] : __( 'Subscribe', 'devdiggers-subscriptions-for-woocommerce' );
-// The price line already names the frequency: keep only the extras (trial, fee, length).
-$ddwcsub_meta = array_slice( explode( ' · ', DDWCSUB_Plan_Helper::describe( $plan ) ), 1 );
+// The price line already names the frequency: keep only the extras (trial, fee, length). Free shipping gets a badge.
+$ddwcsub_meta = array_values( array_diff( array_slice( explode( ' · ', DDWCSUB_Plan_Helper::describe( $plan ) ), 1 ), [ __( 'free shipping', 'devdiggers-subscriptions-for-woocommerce' ) ] ) );
 if ( $plan['min_qty'] ) {
 	/* translators: %d: minimum quantity */
 	$ddwcsub_meta[] = sprintf( __( 'min. %d items per delivery', 'devdiggers-subscriptions-for-woocommerce' ), $plan['min_qty'] );
@@ -57,6 +57,9 @@ $ddwcsub_data   = [
 					<?php echo esc_html( $ddwcsub_title ); ?>
 					<?php if ( $ddwcsub_save ) : ?>
 						<span class="ddwcsub-badge"><?php echo esc_html( $ddwcsub_save ); ?></span>
+					<?php endif; ?>
+					<?php if ( $plan['free_shipping'] ) : ?>
+						<span class="ddwcsub-badge ddwcsub-badge-ship"><?php esc_html_e( 'Free shipping', 'devdiggers-subscriptions-for-woocommerce' ); ?></span>
 					<?php endif; ?>
 				</span>
 				<span class="ddwcsub-plan-price" data-ddwcsub-price="plan">

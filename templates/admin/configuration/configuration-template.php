@@ -312,6 +312,7 @@ if ( ! class_exists( 'DDWCSUB_Configuration_Template' ) ) {
 							),
 							self::text( 'subscribe_label', __( 'Subscribe label', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Shown when a product has one plan.', 'devdiggers-subscriptions-for-woocommerce' ), $c ),
 							self::text( 'one_time_label', __( 'One-time label', 'devdiggers-subscriptions-for-woocommerce' ), __( 'The non-subscription option.', 'devdiggers-subscriptions-for-woocommerce' ), $c ),
+							self::text( 'price_note', __( 'Price note', 'devdiggers-subscriptions-for-woocommerce' ), __( 'Shown after the price of products that can be bought once or on subscription. Use {saving} for the saving, e.g. "Subscribe and save {saving}". Leave empty for the built-in text.', 'devdiggers-subscriptions-for-woocommerce' ), $c ),
 						],
 					],
 				],
