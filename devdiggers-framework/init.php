@@ -5,7 +5,7 @@
  * Framework URI - https://devdiggers.com/woocommerce-extensions/
  * Author: DevDiggers
  * Author URI: https://devdiggers.com/
- * Version: 1.3.0
+ * Version: 1.3.1
  * DDFW Build: free
  * Text Domain: devdiggers-subscriptions-for-woocommerce
  * License: GPL-2.0+
@@ -13,14 +13,14 @@
  * Requires at least: 5.0
  * Requires PHP: 7.0
  * Tested up to: 6.x.x
- * Stable tag: 1.3.0
+ * Stable tag: 1.3.1
  * Text Domain: devdiggers-subscriptions-for-woocommerce
  * Framework Domain Path - /i18n
  *
  * @author  DevDiggers
  * @category Framework
  * @package DevDiggers\Framework
- * @version 1.3.0
+ * @version 1.3.1
  */
 
 defined( 'ABSPATH' ) || exit(); // Exit if accessed directly.
@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit(); // Exit if accessed directly.
  * Every DevDiggers plugin bundles its own copy of the framework and loads it only when no copy is
  * loaded yet, so the plugin that loads first used to win whatever its version. Starting with
  * 1.1.0, the first copy to load looks at the copies of every active plugin and boots the newest
- * one, as Action Scheduler does. It only loads code from plugins that are already active.
+ * one (a pro build wins a tie, because free builds strip the license code).
  *
  * ponytail: reads the header of each bundled copy once per request (~8 KB each); cache it in a
  * transient if sites ever run dozens of DevDiggers plugins at once.
@@ -93,8 +93,8 @@ if ( ! defined( 'DDFW_RESOLVED' ) ) {
 defined( 'DDFW_LOADED' ) || define( 'DDFW_LOADED', true );
 defined( 'DDFW_URL' ) || define( 'DDFW_URL', plugin_dir_url( __FILE__ ) );
 defined( 'DDFW_FILE' ) || define( 'DDFW_FILE', plugin_dir_path( __FILE__ ) );
-defined( 'DDFW_SCRIPT_VERSION' ) || define( 'DDFW_SCRIPT_VERSION', '1.3.0' );
-defined( 'DDFW_VERSION' ) || define( 'DDFW_VERSION', '1.3.0' );
+defined( 'DDFW_SCRIPT_VERSION' ) || define( 'DDFW_SCRIPT_VERSION', '1.3.1' );
+defined( 'DDFW_VERSION' ) || define( 'DDFW_VERSION', '1.3.1' );
 
 // Include the autoloader.
 require_once DDFW_FILE . 'autoload/autoload.php';

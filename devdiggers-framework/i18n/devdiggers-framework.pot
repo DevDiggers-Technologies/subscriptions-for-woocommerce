@@ -2,10 +2,10 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: DevDiggers Framework 1.3.0\n"
+"Project-Id-Version: DevDiggers Framework 1.3.1\n"
 "Report-Msgid-Bugs-To: "
 "https://wordpress.org/support/plugin/devdiggers-framework\n"
-"POT-Creation-Date: 2026-12-06 21:40:09+00:00\n"
+"POT-Creation-Date: 2026-12-14 12:45:47+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -223,8 +223,10 @@ msgid "Today"
 msgstr ""
 
 #: devdiggers-framework/includes/class-ddfw-assets.php:176
+#: devdiggers-framework/includes/class-ddfw-search.php:143
 #: devdiggers-framework/templates/layout/mcp.php:427
-#: includes/class-ddfw-assets.php:176 templates/layout/mcp.php:427
+#: includes/class-ddfw-assets.php:176 includes/class-ddfw-search.php:143
+#: templates/layout/mcp.php:427
 msgid "Clear"
 msgstr ""
 
@@ -426,8 +428,8 @@ msgid "Less"
 msgstr ""
 
 #: devdiggers-framework/includes/class-ddfw-dashboard.php:702
-#: devdiggers-framework/templates/header/header.php:47
-#: includes/class-ddfw-dashboard.php:702 templates/header/header.php:47
+#: devdiggers-framework/templates/header/header.php:48
+#: includes/class-ddfw-dashboard.php:702 templates/header/header.php:48
 msgid "More"
 msgstr ""
 
@@ -719,34 +721,40 @@ msgstr ""
 
 #: devdiggers-framework/includes/class-ddfw-mcp.php:890
 #: devdiggers-framework/includes/class-ddfw-mcp.php:894
-#: devdiggers-framework/includes/class-ddfw-mcp.php:999
+#: devdiggers-framework/includes/class-ddfw-mcp.php:907
+#: devdiggers-framework/includes/class-ddfw-mcp.php:941
+#: devdiggers-framework/includes/class-ddfw-mcp.php:975
+#: devdiggers-framework/includes/class-ddfw-mcp.php:1011
+#: devdiggers-framework/includes/class-ddfw-mcp.php:1050
 #: includes/class-ddfw-mcp.php:890 includes/class-ddfw-mcp.php:894
-#: includes/class-ddfw-mcp.php:999
+#: includes/class-ddfw-mcp.php:907 includes/class-ddfw-mcp.php:941
+#: includes/class-ddfw-mcp.php:975 includes/class-ddfw-mcp.php:1011
+#: includes/class-ddfw-mcp.php:1050
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: devdiggers-framework/includes/class-ddfw-mcp.php:919
-#: includes/class-ddfw-mcp.php:919
+#: devdiggers-framework/includes/class-ddfw-mcp.php:923
+#: includes/class-ddfw-mcp.php:923
 msgid "Unknown setting."
 msgstr ""
 
-#: devdiggers-framework/includes/class-ddfw-mcp.php:942
-#: includes/class-ddfw-mcp.php:942
+#: devdiggers-framework/includes/class-ddfw-mcp.php:950
+#: includes/class-ddfw-mcp.php:950
 msgid "Connection not found."
-msgstr ""
-
-#: devdiggers-framework/includes/class-ddfw-mcp.php:977
-#: includes/class-ddfw-mcp.php:977
-msgid "Unknown tool."
-msgstr ""
-
-#: devdiggers-framework/includes/class-ddfw-mcp.php:988
-#: includes/class-ddfw-mcp.php:988
-msgid "This tool makes changes. Turn on \"Allow changes\" for it to run it."
 msgstr ""
 
 #: devdiggers-framework/includes/class-ddfw-mcp.php:989
 #: includes/class-ddfw-mcp.php:989
+msgid "Unknown tool."
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-mcp.php:1000
+#: includes/class-ddfw-mcp.php:1000
+msgid "This tool makes changes. Turn on \"Allow changes\" for it to run it."
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-mcp.php:1001
+#: includes/class-ddfw-mcp.php:1001
 msgid "This plugin is switched off. Turn it on to run its tools."
 msgstr ""
 
@@ -761,19 +769,19 @@ msgstr ""
 msgid "Plugin"
 msgstr ""
 
-#: devdiggers-framework/includes/class-ddfw-plugin-dashboard.php:172
-#: includes/class-ddfw-plugin-dashboard.php:172
+#: devdiggers-framework/includes/class-ddfw-plugin-dashboard.php:174
+#: includes/class-ddfw-plugin-dashboard.php:174
 msgid "You have unsaved changes. Do you want to leave this page?"
 msgstr ""
 
-#: devdiggers-framework/includes/class-ddfw-plugin-dashboard.php:174
-#: includes/class-ddfw-plugin-dashboard.php:174
+#: devdiggers-framework/includes/class-ddfw-plugin-dashboard.php:176
+#: includes/class-ddfw-plugin-dashboard.php:176
 #. translators: %s: screen title.
 msgid "%s loaded"
 msgstr ""
 
-#: devdiggers-framework/includes/class-ddfw-plugin-dashboard.php:389
-#: includes/class-ddfw-plugin-dashboard.php:389
+#: devdiggers-framework/includes/class-ddfw-plugin-dashboard.php:391
+#: includes/class-ddfw-plugin-dashboard.php:391
 msgid "Setup wizard not found for this plugin."
 msgstr ""
 
@@ -868,6 +876,97 @@ msgstr ""
 msgid "I Already Did"
 msgstr ""
 
+#: devdiggers-framework/includes/class-ddfw-search.php:142
+#: includes/class-ddfw-search.php:142
+msgid "Recent"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:144
+#: includes/class-ddfw-search.php:144
+msgid "Go to"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:145
+#: includes/class-ddfw-search.php:145
+msgid "On this page"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:146
+#: includes/class-ddfw-search.php:146
+msgid "Searching…"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:147
+#: includes/class-ddfw-search.php:147
+msgid "Loading…"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:148
+#: includes/class-ddfw-search.php:148
+msgid "Search is not available right now. Reload the page and try again."
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:150
+#: includes/class-ddfw-search.php:150
+#. translators: %s: what was typed
+msgid "Nothing matches “%s”."
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:152
+#: includes/class-ddfw-search.php:152
+#. translators: %d: number of results
+msgid "Results: %d"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:167
+#: includes/class-ddfw-search.php:167
+#. translators: %s: plugin name
+msgid "Search %s screens and settings"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:167
+#: includes/class-ddfw-search.php:167
+msgid "Search screens and settings"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:208
+#: includes/class-ddfw-search.php:208
+msgid "Screens"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:353
+#: devdiggers-framework/includes/class-ddfw-search.php:405
+#: includes/class-ddfw-search.php:353 includes/class-ddfw-search.php:405
+msgid "Settings"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:503
+#: includes/class-ddfw-search.php:503
+msgid "Products"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:508
+#: includes/class-ddfw-search.php:508
+msgid "Orders"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:513
+#: includes/class-ddfw-search.php:513
+msgid "Customers"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:532
+#: includes/class-ddfw-search.php:532
+#. translators: %s: stock quantity
+msgid "%s in stock"
+msgstr ""
+
+#: devdiggers-framework/includes/class-ddfw-search.php:574
+#: includes/class-ddfw-search.php:574
+#. translators: 1: order number, 2: customer name
+msgid "#%1$s %2$s"
+msgstr ""
+
 #: devdiggers-framework/includes/class-ddfw-setup-wizard.php:150
 #: includes/class-ddfw-setup-wizard.php:150
 msgid "Invalid request."
@@ -890,19 +989,24 @@ msgid ""
 "from the dashboard."
 msgstr ""
 
-#: devdiggers-framework/templates/header/header.php:31
-#: templates/header/header.php:31
+#: devdiggers-framework/templates/header/header.php:32
+#: templates/header/header.php:32
 msgid "Open navigation menu"
 msgstr ""
 
-#: devdiggers-framework/templates/header/header.php:79
+#: devdiggers-framework/templates/header/header.php:72
+#: templates/header/header.php:72
+msgid "Search"
+msgstr ""
+
+#: devdiggers-framework/templates/header/header.php:86
 #: devdiggers-framework/templates/layout/upgrade-to-pro.php:21
-#: templates/header/header.php:79 templates/layout/upgrade-to-pro.php:21
+#: templates/header/header.php:86 templates/layout/upgrade-to-pro.php:21
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: devdiggers-framework/templates/header/header.php:97
-#: templates/header/header.php:97
+#: devdiggers-framework/templates/header/header.php:105
+#: templates/header/header.php:105
 msgid "Close navigation menu"
 msgstr ""
 
@@ -1109,12 +1213,12 @@ msgid "Docs"
 msgstr ""
 
 #: devdiggers-framework/templates/layout/edit-screen-save.php:26
-#: devdiggers-framework/templates/layout/field-section.php:57
-#: devdiggers-framework/templates/layout/field-section.php:64
+#: devdiggers-framework/templates/layout/field-section.php:62
+#: devdiggers-framework/templates/layout/field-section.php:69
 #: devdiggers-framework/templates/layout/form-section.php:44
 #: devdiggers-framework/templates/layout/form-section.php:51
 #: templates/layout/edit-screen-save.php:26
-#: templates/layout/field-section.php:57 templates/layout/field-section.php:64
+#: templates/layout/field-section.php:62 templates/layout/field-section.php:69
 #: templates/layout/form-section.php:44 templates/layout/form-section.php:51
 msgid "Save"
 msgstr ""
@@ -2006,4 +2110,10 @@ msgstr ""
 
 #. Author URI of the plugin/theme
 msgid "https://devdiggers.com/"
+msgstr ""
+
+#: devdiggers-framework/templates/header/header.php:87
+#: templates/header/header.php:87
+msgctxt "short upgrade button on phones"
+msgid "Pro"
 msgstr ""

@@ -104,7 +104,13 @@ mark.ddwcsub-status.ddwcsub-status-expired { background: #f3f4f6; color: #4b5563
 .ddwcsub-plan-title { font-weight: 600; }
 .ddwcsub-plan-price small { color: var(--ddwcsub-muted); margin-left: 4px; }
 .ddwcsub-plan-today { font-size: .88em; color: var(--ddwcsub-text); strong { font-weight: 600; } }
-.ddwcsub-plan-meta { color: var(--ddwcsub-muted); font-size: .85em; }
+.ddwcsub-plan-meta { color: var(--ddwcsub-muted); font-size: .9em; line-height: 1.5; }
+.ddwcsub-plan-title .ddwcsub-badge { margin-left: 4px; }
+.ddwcsub-badge-ship { background: #e7f6ec; color: #136c34; }
+// Themes that lay out the add-to-cart form as one flex row (Bricks, many block themes) would squeeze the plans into
+// that row and stretch the quantity and button to its height: give the plans a row of their own.
+form.cart:has(> .ddwcsub-plans) { flex-wrap: wrap; align-items: center; }
+form.cart > .ddwcsub-plans { flex: 1 0 100%; }
 .ddwcsub-price-period { font-size: .85em; color: var(--ddwcsub-muted); }
 .ddwcsub-price-save { display: block; font-size: .8em; color: #0a7a3d; }
 

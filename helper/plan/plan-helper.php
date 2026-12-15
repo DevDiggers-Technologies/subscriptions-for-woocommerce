@@ -225,6 +225,19 @@ if ( ! class_exists( 'DDWCSUB_Plan_Helper' ) ) {
 		}
 
 		/**
+		 * Whole percent a plan saves against the one-time price; 0 when it saves nothing.
+		 *
+		 * @param \WC_Product $product Product.
+		 * @param array       $plan Plan.
+		 * @return int
+		 */
+		public static function get_savings_percent( $product, $plan ) {
+			$base = (float) $product->get_price( 'edit' );
+
+			return $base > 0 ? max( 0, (int) round( ( 1 - self::get_price( $product, self::normalize( $plan ) ) / $base ) * 100 ) ) : 0;
+		}
+
+		/**
 		 * Savings text, e.g. "Save 10%".
 		 *
 		 * @param \WC_Product $product Product.
@@ -232,17 +245,10 @@ if ( ! class_exists( 'DDWCSUB_Plan_Helper' ) ) {
 		 * @return string
 		 */
 		public static function get_savings_label( $product, $plan ) {
-			$plan = self::normalize( $plan );
-			$base = (float) $product->get_price( 'edit' );
-
-			if ( $base <= 0 ) {
-				return '';
-			}
-
-			$saving = round( ( 1 - self::get_price( $product, $plan ) / $base ) * 100 );
+			$saving = self::get_savings_percent( $product, $plan );
 
 			/* translators: %d: percent saved */
-			return $saving >= 1 ? sprintf( __( 'Save %d%%', 'devdiggers-subscriptions-for-woocommerce' ), $saving ) : '';
+			return $saving ? sprintf( __( 'Save %d%%', 'devdiggers-subscriptions-for-woocommerce' ), $saving ) : '';
 		}
 
 		/**

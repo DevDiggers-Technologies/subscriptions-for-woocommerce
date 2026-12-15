@@ -5,28 +5,33 @@
 
 .ddwcsub-muted { color: #a7aaad; }
 
-// Orders list and products list.
-.column-ddwcsub_subscription { width: 130px; }
-.column-ddwcsub_subscribers, .column-ddwcsub_subscriptions { width: 120px; }
+// Orders, products and users lists. WooCommerce keeps the pill for the order status, so these
+// read as plain text: a role-colored icon, the label, then the subscription link. One line when
+// the column has room; WordPress squeezes tables with many columns, so they wrap then.
+.column-ddwcsub_subscription { width: 160px; }
+.column-ddwcsub_subscribers { width: 120px; }
+.column-ddwcsub_subscriptions { width: 150px; }
 
 .ddwcsub-order-role {
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
-	padding: 1px 8px;
-	border-radius: 6px;
-	background: #eff4ff;
-	color: #0256ff;
-	font-size: 12px;
-	font-weight: 500;
-	line-height: 1.6;
+	color: #50575e;
 	white-space: nowrap;
-	svg { flex: none; }
+	vertical-align: middle;
+	svg { flex: none; color: #2563eb; }
 }
-.ddwcsub-order-role-signup { background: #f0fdf4; color: #15803d; }
-.ddwcsub-order-role-switch { background: #f5f3ff; color: #6d28d9; }
-.ddwcsub-order-role-prepaid { background: #fffbeb; color: #b45309; }
-.ddwcsub-order-role-links { display: block; margin-top: 2px; font-size: 12px; }
+.ddwcsub-order-role-signup svg { color: #16a34a; }
+.ddwcsub-order-role-switch svg { color: #7c3aed; }
+.ddwcsub-order-role-prepaid svg { color: #d97706; }
+
+.column-ddwcsub_subscription, .column-ddwcsub_subscribers, .column-ddwcsub_subscriptions {
+	// The gap sits after the label, so a number that wraps starts flush left.
+	.ddwcsub-order-role { margin-right: 6px; }
+	.ddwcsub-order-role-links, .ddwcsub-list-meta { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: middle; }
+}
+.column-ddwcsub_subscriptions .ddwcsub-list-meta::before { content: '\00b7'; margin: 0 6px; }
+.column-ddwcsub_subscribers .ddwcsub-order-role a { font-variant-numeric: tabular-nums; }
 
 // Edit order: Subscription box.
 .ddwcsub-order-box + .ddwcsub-order-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid @ddwcsub-line; }
@@ -72,7 +77,7 @@
 }
 
 // Users.
-.ddwcsub-user-subscriptions { max-width: 960px; td { vertical-align: middle; } }
+.ddwcsub-user-subscriptions { max-width: 960px; td { vertical-align: middle; } td:nth-child(4), td:nth-child(5) { white-space: nowrap; } }
 
 // Product data box: subscriber count.
 .woocommerce_options_panel p.ddwcsub-product-subscribers,

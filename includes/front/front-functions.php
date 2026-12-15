@@ -133,15 +133,17 @@ if ( ! class_exists( 'DDWCSUB_Front_Functions' ) ) {
 				return '<span class="ddwcsub-price">' . wp_kses_post( ddwcsub_price_with_period( wc_price( wc_get_price_to_display( $product, [ 'price' => DDWCSUB_Plan_Helper::get_price( $product, $plan ) ] ) ), $plan['period'], $plan['interval'], true ) ) . '</span>';
 			}
 
-			$best = DDWCSUB_Plan_Helper::get_savings_label( $product, $plan );
+			$best = DDWCSUB_Plan_Helper::get_savings_percent( $product, $plan );
 
-			return $html . ( $best ? ' <span class="ddwcsub-price-save">' . esc_html(
-				sprintf(
-					/* translators: %s: "Save 10%" */
-					__( 'or subscribe: %s', 'devdiggers-subscriptions-for-woocommerce' ),
-					$best
-				)
-			) . '</span>' : '' );
+			if ( ! $best ) {
+				return $html;
+			}
+
+			$note = trim( (string) $this->ddwcsub_configuration['price_note'] );
+			/* translators: %s: percent saved, e.g. "10%" */
+			$note = '' !== $note ? str_replace( '{saving}', $best . '%', $note ) : sprintf( __( 'or subscribe and save %s', 'devdiggers-subscriptions-for-woocommerce' ), $best . '%' );
+
+			return $html . ' <span class="ddwcsub-price-save">' . esc_html( $note ) . '</span>';
 		}
 
 		/**
