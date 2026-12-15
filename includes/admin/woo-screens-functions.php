@@ -265,7 +265,7 @@ if ( ! class_exists( 'DDWCSUB_Woo_Screens_Functions' ) ) {
 				'<span class="ddwcsub-order-role ddwcsub-order-role-%1$s tips" data-tip="%2$s">%3$s%4$s</span> <span class="ddwcsub-order-role-links">%5$s</span>',
 				esc_attr( $role ),
 				esc_attr( $tip ),
-				wp_kses( ddwcsub_icon( 'signup' === $role ? 'plus' : ( 'switch' === $role ? 'swap' : ( 'prepaid' === $role ? 'box' : 'repeat' ) ), 12 ), ddwcsub_kses_icon() ),
+				wp_kses( ddwcsub_icon( 'signup' === $role ? 'plus' : ( 'switch' === $role ? 'swap' : ( 'prepaid' === $role ? 'box' : 'repeat' ) ), 14 ), ddwcsub_kses_icon() ),
 				esc_html( $this->role_label( $role ) ),
 				wp_kses_post( implode( ', ', $links ) )
 			);
@@ -1198,6 +1198,11 @@ if ( ! class_exists( 'DDWCSUB_Woo_Screens_Functions' ) ) {
 				return;
 			}
 
+			if ( ! $count ) {
+				echo '<span class="ddwcsub-muted">' . esc_html__( 'None yet', 'devdiggers-subscriptions-for-woocommerce' ) . '</span>';
+				return;
+			}
+
 			$label = sprintf(
 				/* translators: %s: number of subscribers */
 				_n( '%s active', '%s active', $count, 'devdiggers-subscriptions-for-woocommerce' ),
@@ -1205,10 +1210,9 @@ if ( ! class_exists( 'DDWCSUB_Woo_Screens_Functions' ) ) {
 			);
 
 			printf(
-				'<span class="ddwcsub-order-role">%1$s%2$s</span><span class="ddwcsub-list-meta">%3$s</span>',
-				wp_kses( ddwcsub_icon( 'repeat', 12 ), ddwcsub_kses_icon() ),
-				esc_html__( 'Subscription', 'devdiggers-subscriptions-for-woocommerce' ),
-				$count && $this->can_manage() ? '<a href="' . esc_url( $this->list_url( [ 'product' => absint( $post_id ) ] ) ) . '">' . esc_html( $label ) . '</a>' : esc_html( $label ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in place.
+				'<span class="ddwcsub-order-role">%1$s%2$s</span>',
+				wp_kses( ddwcsub_icon( 'repeat', 14 ), ddwcsub_kses_icon() ),
+				$this->can_manage() ? '<a href="' . esc_url( $this->list_url( [ 'product' => absint( $post_id ) ] ) ) . '">' . esc_html( $label ) . '</a>' : esc_html( $label ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in place.
 			);
 		}
 
