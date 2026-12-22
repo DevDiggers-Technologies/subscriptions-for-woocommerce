@@ -1,4 +1,4 @@
-=== DevDiggers Subscriptions for WooCommerce ===
+=== Subscriptions for WooCommerce – Subscribe & Save, Stripe & PayPal Renewals, Free Trials ===
 Contributors: devdiggers
 Plugin URI: https://devdiggers.com/product/woocommerce-subscriptions-plugin/
 Author: DevDiggers
@@ -13,13 +13,13 @@ Stable tag: 1.0.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Sell WooCommerce subscriptions & subscribe & save products. Stripe and PayPal recurring payments, free trials, dunning emails and self-service cancel.
+Sell WooCommerce subscriptions and subscribe & save products with automatic Stripe and PayPal renewals, free trials and self-service cancel.
 
 == Description ==
 
 Recurring revenue is the most predictable money a store can make, but only when renewals happen on time and customers can manage their own plan without emailing you. A missed charge, a confusing cancel process or a box that keeps shipping after someone moved house all turn into refunds and support tickets.
 
-DevDiggers Subscriptions for WooCommerce is a free **[WooCommerce subscriptions plugin](https://devdiggers.com/product/woocommerce-subscriptions-plugin/)** that lets you sell any simple or variable product as a subscription or as subscribe & save. Customers pay at checkout, and the plugin charges their saved card or PayPal account on every renewal date, creates a normal WooCommerce renewal order and emails a receipt. Coffee, pet food, supplements, meal kits, software licences, memberships and digital downloads all work.
+Subscriptions for WooCommerce is a free **[WooCommerce subscriptions plugin](https://devdiggers.com/product/woocommerce-subscriptions-plugin/)** that lets you sell any simple or variable product as a subscription or as subscribe & save. Customers pay at checkout, and the plugin charges their saved card or PayPal account on every renewal date, creates a normal WooCommerce renewal order and emails a receipt. Coffee, pet food, supplements, meal kits, software licences, memberships and digital downloads all work.
 
 Customers manage their subscriptions in My Account. They can change the shipping address, update the payment method, resubscribe and cancel, so you do not have to. You see MRR, churn, new subscriptions and upcoming renewals on one dashboard.
 
@@ -213,25 +213,20 @@ This plugin contains no licence checks, no update checks and no telemetry.
 
 == Source code and build tools ==
 
-The compiled JavaScript and CSS ship together with their human readable source inside the plugin zip. The complete source code, including all build configuration, is also published in our public GitHub repository:
+The admin and frontend JavaScript and CSS are compiled from the `src/` folder with webpack and Babel. The complete, human-readable source code, including all build configuration, is published in our public GitHub repository:
 
 https://github.com/DevDiggers-Technologies/subscriptions-for-woocommerce
 
-What is where:
+To build the assets from source:
 
-* `src/` holds the plugin's own admin, frontend and block source. Its build files are `package.json`, `webpack.config.js` and `babel.config.js` in the plugin folder.
-* `devdiggers-framework/src/` holds the source of the shared admin framework (`devdiggers-framework/assets/js` and `assets/css`). Its build files are `package.json`, `webpack.config.js` and `babel.config.js` in the `devdiggers-framework` folder.
+1. Run `npm install` to install the build dependencies listed in `package.json`.
+2. Run `npm run build` to compile the production assets into `assets/js` and `assets/css`.
 
-To build the assets from source, run these in the plugin folder, then again in `devdiggers-framework`:
-
-1. `npm install` to install the build dependencies listed in `package.json`.
-2. `npm run build` to compile the production assets into `assets/js` and `assets/css`. In the plugin folder this also refreshes the translation files with scripts from the `bin/` folder of the GitHub repository; from the zip alone, run `npx cross-env NODE_ENV=production webpack` instead.
-
-Two third party libraries used by the admin screens ship unmodified under the MIT licence inside `devdiggers-framework/assets/js/`: Chart.js (https://www.chartjs.org) and Select2 (https://select2.org).
+The build configuration is in `webpack.config.js` and `babel.config.js`. The shared admin framework in `devdiggers-framework` is built the same way from its own `src/` folder in that repository. Two third party libraries used by the admin screens ship unmodified under the MIT licence inside `devdiggers-framework/assets/js/`: Chart.js (https://www.chartjs.org) and Select2 (https://select2.org).
 
 == Installation ==
 
-1. In your WordPress admin go to Plugins > Add New and search for "DevDiggers Subscriptions for WooCommerce".
+1. In your WordPress admin go to Plugins > Add New and search for "Subscriptions for WooCommerce".
 2. Click Install Now, then Activate. WooCommerce must be active.
 3. Open DevDiggers Plugins > Subscriptions. The setup wizard opens the first time: choose your defaults, or skip it.
 4. Edit a product, tick Subscription in the Product data box and set the billing period and price.
@@ -293,8 +288,8 @@ Yes. Pro runs on top of the free plugin and uses the same data, so every subscri
 2. Subscriptions list with filters and CSV export.
 3. Subscription details screen with items, next payment date and notes.
 4. Subscription plan settings on the product edit screen.
-5. Subscribe & save options on the product page.
-6. Subscriptions tab in My Account with address, payment method and cancel.
+5. One-time purchase or subscribe & save choice on the product page.
+6. Subscriptions view in My Account with delivery address, payment method and cancel.
 7. Configuration screen.
 8. Setup wizard.
 

@@ -231,6 +231,11 @@ if ( ! class_exists( 'DDWCSUB_Dashboard_Helper' ) ) {
 		 * @return string
 		 */
 		protected function slot_sql( $column ) {
+			// SQLite (WordPress Playground, the wordpress.org Live Preview) has no TIMESTAMPDIFF; its UNIX_TIMESTAMP reads UTC.
+			if ( defined( 'SQLITE_DB_DROPIN_VERSION' ) ) {
+				return "FLOOR( UNIX_TIMESTAMP( {$column} ) / " . $this->slot_size() . ' )';
+			}
+
 			return "FLOOR( TIMESTAMPDIFF( SECOND, '1970-01-01 00:00:00', {$column} ) / " . $this->slot_size() . ' )';
 		}
 
