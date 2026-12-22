@@ -244,7 +244,7 @@ if ( ! class_exists( 'DDWCSUB_Email' ) ) {
 			$this->placeholders['{subscription_number}'] = ddwcsub_number( $subscription->get_id() );
 			$this->placeholders['{customer_name}']       = $this->first_name( $subscription, $billing );
 			$this->placeholders['{next_payment_date}']   = ddwcsub_format_date( $subscription->get( 'next_payment_gmt' ) );
-			$this->placeholders['{amount}']              = wp_strip_all_tags( $subscription->get_price_string() );
+			$this->placeholders['{amount}']              = html_entity_decode( wp_strip_all_tags( $subscription->get_price_string() ), ENT_QUOTES, 'UTF-8' ); // A subject line is plain text: "$", not "&#36;".
 		}
 
 		/**
